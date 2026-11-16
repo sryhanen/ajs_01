@@ -56,44 +56,56 @@ import {WebSocketResponsePropertyEqualsFilter} from '../webSocket/response/webSo
 import {WebSocketResponseImpl} from '../webSocket/response/webSocketResponseImpl';
 import {WebSocketRequestWithField} from '../webSocket/request/webSocketRequestWithField/webSocketRequestWithField';
 import {Requestable} from '../channel/requestable';
-import {DplLog} from './dplLog/dplLog';
+import {EditorImpl} from './editor/editorImpl';
+import {Editor} from './editor/editor';
 import {DplLogImpl} from './dplLog/dplLogImpl';
+import {DplLog} from './dplLog/dplLog';
+import {TitleImpl} from './title/titleImpl';
+import {Title} from './title/title';
+import {ActionsImpl} from './actions/actionsImpl';
+import {WidthSelectImpl} from './widthSelect/widthSelectImpl';
+import {WidthSelect} from './widthSelect/widthSelect';
+import {Actions} from './actions/actions';
 
 export class ParagraphImpl implements Paragraph {
   private readonly _requestable: Requestable;
+  private readonly _editor: Editor;
+  private readonly _dplLog:DplLog;
   private readonly _output: Output;
-  private readonly _dplLog: DplLog;
-  private readonly _paragraphData: WebSocketPayload;
+  private readonly _title:Title;
+  private readonly _paragraphState: WebSocketPayload;
   private readonly _renderNode: Signal<RenderNode>;
   private readonly _paragraphIdFilter: WebSocketResponsePropertyEqualsFilter;
+  private readonly _width:WidthSelect;
+  private readonly _actions: Actions;
 
-  constructor(requestable: Requestable,
-              paragraphData: object,
-              dplLog: DplLog = new DplLogImpl(),
+  constructor(requestable:Requestable,
+              paragraphState:WebSocketPayload,
+              editor:Editor = new EditorImpl(this, paragraphState),
+              output:Output = new OutputImpl(this, paragraphState),
+              dplLog:DplLog = new DplLogImpl(),
+              title:Title = new TitleImpl(paragraphState, this),
+              widthSelect:WidthSelect = new WidthSelectImpl(this, paragraphState),
+              actions:Actions = new ActionsImpl(editor, output, this, widthSelect, paragraphState),
   ) {
     this._requestable = requestable;
-    this._paragraphData = new WebSocketPayloadImpl(paragraphData);
-    this._output = this.initializedOutput(this._paragraphData);
+    this._paragraphState = paragraphState;
+    this._editor = editor;
     this._dplLog = dplLog;
+    this._output = output;
+    this._title = title;
+    this._width = widthSelect;
+    this._actions = actions;
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.PARAGRAPH_VIEW, computed(() => ({
+      paragraphId:this.id(),
+      width:this._width.currentWidth()(),
+      title:this._title.print()(),
+      editor:this._editor.print()(),
+      actions: this._actions,
+      dplLog:dplLog.print()(),
       output:this._output.print()(),
-      dplLog:this._dplLog.print()(),
-      paragraphId:this.id()
     }))));
     this._paragraphIdFilter = new WebSocketResponsePropertyEqualsFilter('paragraphId', this.id());
-  }
-
-  run(): void {
-    const runParagraphRequest = {
-      op:'RUN_PARAGRAPH',
-      data: {
-        id: this.id(),
-        paragraph: this._paragraphData.stringProperty('text'),
-        config: this._paragraphData.objectProperty('config'),
-        params: this._paragraphData.objectPropertyAsPayload('settings').objectProperty('params'),
-      },
-    };
-    this._requestable.request(runParagraphRequest);
   }
 
   print(): Signal<RenderNode> {
@@ -101,7 +113,7 @@ export class ParagraphImpl implements Paragraph {
   }
 
   id(): string {
-    return this._paragraphData.stringProperty('id');
+    return this._paragraphState.stringProperty('id');
   }
 
   request(json: object): void {
@@ -122,33 +134,11 @@ export class ParagraphImpl implements Paragraph {
         data:filteredResponse.data()
       };
       this._output.response(response);
+      this._editor.response(response);
       this._dplLog.response(response);
-
-    }
-  }
-
-  private initializedOutput(paragraphData: WebSocketPayload): Output {
-    const output = new OutputImpl(this);
-    this.createOutputResponseIfOutputExists(paragraphData, output);
-    return output;
-  }
-
-  private createOutputResponseIfOutputExists(paragraphData: WebSocketPayload, output:Output):void{
-    if (paragraphData.propertyExists('output')) {
-      const paragraphOutput = paragraphData.objectProperty('output');
-      if (paragraphOutput['data'] === undefined || paragraphOutput['type'] === undefined) {
-        console.error(`Output data not processed, format invalid: ${JSON.stringify(paragraphOutput)}`);
-      } else {
-        const paragraphOutputResponse = {
-          op: 'PARAGRAPH_OUTPUT',
-          data: {
-            noteId: '',
-            paragraphId: this.id(),
-            output: paragraphOutput,
-          }
-        };
-        output.response(paragraphOutputResponse);
-      }
+      this._actions.response(response);
+      this._title.response(response);
+      this._width.response(response);
     }
   }
 }

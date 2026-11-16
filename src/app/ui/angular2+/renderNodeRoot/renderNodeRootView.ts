@@ -44,10 +44,11 @@
  * a licensee so wish it.
  */
 import {
-  Component, computed,
+  Component,
   inject,
   input,
   Type,
+  computed,
 } from '@angular/core';
 import {COMPONENT_REGISTRY} from '../componentRegistry/componentRegistry';
 import {RenderNode} from '../../../objects/rendering/renderNode/renderNode';
@@ -55,36 +56,20 @@ import {NgComponentOutlet} from '@angular/common';
 
 @Component({
   selector: 'render-node-host',
-  imports: [
-    NgComponentOutlet
-  ],
+  imports: [NgComponentOutlet],
   template: `
-    @if(!renderNode().isStub()){
-      @let component = componentReference(renderNode().componentView());
-      <ng-container *ngComponentOutlet="component; inputs: componentInputs();"></ng-container>
+    @if (!renderNode().isStub()) {
+      <ng-container
+        [ngComponentOutlet]="resolvedComponent()"
+        [ngComponentOutletInputs]="renderNode().inputs()()"/>
     }
-  `
+  `,
 })
 export class RenderNodeRootView {
-  renderNode = input.required<RenderNode>();
-  containerId = input<string>('');
-
-  protected componentInputs = computed(() => {
-    let componentInputs = {};
-    if(!this.renderNode().isStub()){
-      componentInputs = {
-        ...this.renderNode().inputs()(),
-      };
-      if(this.containerId() !== ''){
-        componentInputs['containerId'] = this.containerId();
-      }
-    }
-    return componentInputs;
-  });
-
+  readonly renderNode = input.required<RenderNode>();
   private readonly componentRegistry = inject(COMPONENT_REGISTRY);
 
-  protected componentReference(componentId:string):Type<unknown>{
-    return this.componentRegistry.get(componentId);
-  }
+  readonly resolvedComponent = computed<Type<unknown>>(() => {
+    return this.componentRegistry.get(this.renderNode().componentView());
+  });
 }

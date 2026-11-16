@@ -46,40 +46,31 @@
 import {ServerParagraphFake} from './serverParagraphFake';
 import {ServerParagraphState} from './serverParagraphState';
 import {IdFakeImpl} from '../id/idFakeImpl';
-import {ServerParagraphConfigFakeImpl} from '../paragraphConfig/serverParagraphConfigFakeImpl';
 import {IdFake} from '../id/idFake';
-import {ServerParagraphConfigFake} from '../paragraphConfig/serverParagraphConfigFake';
+import {ServerEditorFake} from '../editor/serverEditorFake';
+import {ServerEditorFakeImpl} from '../editor/serverEditorFakeImpl';
+import {ServerExecutionFake} from '../execution/serverExecutionFake';
+import {ServerExecutionFakeImpl} from '../execution/serverExecutionFakeImpl';
 
 export class ServerParagraphFakeImpl implements ServerParagraphFake {
   private readonly _id:IdFake;
-  private readonly _dateNow:number;
-  private readonly _defaultConfig: ServerParagraphConfigFake;
+  private readonly _defaultEditor: ServerEditorFake;
+  private readonly _execution:ServerExecutionFake;
+  private readonly _colWidth:number;
 
   constructor(paragraphId:IdFake = new IdFakeImpl()) {
     this._id = paragraphId;
-    this._dateNow = Date.now();
-    this._defaultConfig = new ServerParagraphConfigFakeImpl();
+    this._colWidth = 12;
+    this._defaultEditor = new ServerEditorFakeImpl('');
+    this._execution  = new ServerExecutionFakeImpl();
   }
 
   paragraphState(): ServerParagraphState {
-    const status = '';
-    const text = '';
-    const title = '';
-    const progress = 0;
     return {
-      dateCreated: this._dateNow,
-      dateFinished: this._dateNow,
-      dateStarted: this._dateNow,
-      dateUpdated: this._dateNow,
       id: this._id.id(),
-      jobName: 'jobName',
-      progress: progress,
-      settings: {forms: undefined, params: undefined},
-      status: status,
-      text: text,
-      title: title,
-      user: 'user',
-      config: this._defaultConfig.configState()
+      colWidth: this._colWidth,
+      editor:this._defaultEditor.editorState(),
+      execution:this._execution.executionState(),
     };
   }
 }

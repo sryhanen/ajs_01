@@ -43,25 +43,47 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Component, input} from '@angular/core';
+import {Component, computed, input} from '@angular/core';
 import {RenderNode} from '../../../objects/rendering/renderNode/renderNode';
 import {RenderNodeRootView} from '../renderNodeRoot/renderNodeRootView';
+import {Actions} from '../../../objects/paragraph/actions/actions';
+import {ActionBarView} from './actionBar/actionBarView';
 
 @Component({
   selector: 'paragraph',
   imports: [
-    RenderNodeRootView
+    RenderNodeRootView,
+    ActionBarView
   ],
   template: `
-    @if(containerId() === paragraphId()){
-      <render-node-host [renderNode]="output()"></render-node-host>
+    <div class="paragraph-box paragraph-col"
+         role="region"
+         [class]="widthClass()"
+         [id]="paragraphId()">
+      <div class="paragraph-title-container ms-auto d-flex align-items-center py-2">
+        <render-node-host [renderNode]="title()"></render-node-host>
+        <render-node-host [renderNode]="actions().removeParagraph()"></render-node-host>
+        <p class="paragraph-id ms-auto">ID: {{paragraphId()}}</p>
+      </div>
+      <render-node-host [renderNode]="editor()"></render-node-host>
+      <action-bar [actions]="actions()">
+        <ng-content></ng-content>
+      </action-bar>
       <render-node-host [renderNode]="dplLog()"></render-node-host>
-    }
+      <render-node-host [renderNode]="output()"></render-node-host>
+    </div>
   `
 })
-export class ParagraphView{
-  output = input.required<RenderNode>();
-  dplLog = input.required<RenderNode>();
+export class ParagraphView {
+  width = input.required<number>();
   paragraphId = input.required<string>();
-  containerId = input.required<string>();
+  title = input.required<RenderNode>();
+  editor = input.required<RenderNode>();
+  actions = input.required<Actions>();
+  dplLog = input.required<RenderNode>();
+  output = input.required<RenderNode>();
+
+  widthClass = computed(() => {
+    return `col-md-${this.width()}`;
+  });
 }
