@@ -64,6 +64,16 @@ import {
 import {
   ClearOutputServerResponse
 } from '../../../../src/test/fakes/server/webSocketResponses/clearOutput/clearOutputServerResponse';
+import {ServerExecutionFakeImpl} from '../../../../src/test/fakes/server/execution/serverExecutionFakeImpl';
+import {
+  ServerExecutionFakeWithDateStarted
+} from '../../../../src/test/fakes/server/execution/withDateStarted/serverExecutionFakeWithDateStarted';
+import {
+  ServerExecutionFakeWithStatus
+} from '../../../../src/test/fakes/server/execution/withStatus/serverExecutionFakeWithStatus';
+import {
+  ServerExecutionFakeWithDateFinished
+} from '../../../../src/test/fakes/server/execution/withDateFinished/serverExecutionFakeWithDateFinished';
 
 export class StartExecutionEvent implements ServerEventFake{
   private readonly _webSocket: WebSocket;
@@ -117,12 +127,14 @@ export class StartExecutionEvent implements ServerEventFake{
       this._webSocket.send(finishedStatus.toJson());
       const notebook = this._noteService.find(noteId);
       const paragraph = notebook.paragraphs.find(p => p.id === paragraphId);
-      paragraph.execution = {
-        status: status,
-        user: user,
-        dateFinished: dateFinished,
-        dateStarted: dateStarted,
-      };
+      const execution = new ServerExecutionFakeWithDateFinished(
+        new ServerExecutionFakeWithStatus(
+          new ServerExecutionFakeWithDateStarted(
+            new ServerExecutionFakeImpl(), dateStarted
+          ),
+          status),
+        dateFinished);
+      paragraph.execution = execution.executionState();
       this._noteService.update(notebook);
     },simulatedEventTimeLength);
   }
@@ -132,16 +144,13 @@ export class StartExecutionEvent implements ServerEventFake{
     const user = 'anonymous';
     const notebook = this._noteService.find(noteId);
     const paragraph = notebook.paragraphs.find(p => p.id === paragraphId);
+    const execution = new ServerExecutionFakeWithDateStarted(new ServerExecutionFakeImpl(), dateStarted);
     setTimeout(() => {
       const status = 'PENDING';
       const pendingStatus = new ExecutionStatusServerResponse(status, user, dateStarted, dateFinished, noteId, paragraphId);
       this._webSocket.send(pendingStatus.toJson());
-      paragraph.execution = {
-        status: status,
-        user: user,
-        dateFinished: dateFinished,
-        dateStarted: dateStarted,
-      };
+      const executionWithStatus = new ServerExecutionFakeWithStatus(execution, status);
+      paragraph.execution = executionWithStatus.executionState();
       this._noteService.update(notebook);
     }, 500);
     setTimeout(() => {
@@ -149,12 +158,8 @@ export class StartExecutionEvent implements ServerEventFake{
       const runningStatus = new ExecutionStatusServerResponse(status, user, dateStarted, dateFinished, noteId, paragraphId);
       this._webSocket.send(runningStatus.toJson());
       const notebook = this._noteService.find(noteId);
-      paragraph.execution = {
-        status: status,
-        user: user,
-        dateFinished: dateFinished,
-        dateStarted: dateStarted,
-      };
+      const executionWithStatus = new ServerExecutionFakeWithStatus(execution, status);
+      paragraph.execution = executionWithStatus.executionState();
       this._noteService.update(notebook);
     }, 1000);
   }
