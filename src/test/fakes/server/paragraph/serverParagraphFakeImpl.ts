@@ -65,11 +65,9 @@ export class ServerParagraphFakeImpl implements ServerParagraphFake {
   }
 
   paragraphState(): ServerParagraphState {
-    const title = '';
     const dateNow = new DateFakeImpl(Date.now()).toString();
     return {
       id: this._id.id(),
-      title: title,
       config: this._defaultConfig.configState(),
       editor:this._defaultEditor.editorState(),
       execution:{

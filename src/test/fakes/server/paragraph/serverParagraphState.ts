@@ -48,7 +48,7 @@ import {ServerEditorState} from '../editor/serverEditorState';
 
 export type ServerParagraphState = {
   id: string;
-  title: string;
+  title?: string;
   config:object
   output?: ServerOutputState;
   editor: ServerEditorState,
