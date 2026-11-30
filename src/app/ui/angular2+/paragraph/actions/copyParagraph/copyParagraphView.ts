@@ -51,8 +51,8 @@ import {Component, input} from '@angular/core';
     <button class="btn btn-link btn-sm"
             (click)="copyParagraphCallback()()"
             [disabled]="disable()">
-      <i class="fas fa-eraser"
-         title="Clear editor">
+      <i class="fas fa-copy"
+         title="Copy paragraph">
       </i>
     </button>
   `

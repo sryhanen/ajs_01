@@ -61,6 +61,7 @@ import {RemoveParagraphEvent} from '../serverEventFakes/events/removeParagraphEv
 import {StartExecutionEvent} from '../serverEventFakes/events/execution/startExecutionEvent';
 import {EditorTextEvent} from '../serverEventFakes/events/editor/editorTextEvent';
 import {ParagraphTitleEvent} from '../serverEventFakes/events/paragraph/paragraphTitleEvent';
+import {CopyParagraphEvent} from '../serverEventFakes/events/paragraph/copyParagraphEvent';
 
 export class FakeServerEventsImpl implements FakeServerEvents {
   private readonly _fakeServerEvents: Map<string, ServerEventFake>;
@@ -80,6 +81,7 @@ export class FakeServerEventsImpl implements FakeServerEvents {
       new StartExecutionEvent(webSocket, noteService),
       new EditorTextEvent(noteService),
       new ParagraphTitleEvent(webSocket, noteService),
+      new CopyParagraphEvent(webSocket, noteService)
     ];
     this._fakeServerEvents = new Map(
       fakeServerEventsArray.map((event: ServerEventFake) => [event.eventId(), event])
