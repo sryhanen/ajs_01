@@ -110,19 +110,6 @@ export class ParagraphImpl implements Paragraph {
     this._paragraphIdFilter = new WebSocketResponsePropertyEqualsFilter('paragraphId', this.id());
   }
 
-  run(): void {
-    const runParagraphRequest = {
-      op:'RUN_PARAGRAPH',
-      data: {
-        id: this.id(),
-        paragraph: this._paragraphState.stringProperty('text'),
-        config: this._paragraphState.objectProperty('config'),
-        params: this._paragraphState.objectPropertyAsPayload('settings').objectProperty('params'),
-      },
-    };
-    this._requestable.request(runParagraphRequest);
-  }
-
   print(): Signal<RenderNode> {
     return this._renderNode;
   }

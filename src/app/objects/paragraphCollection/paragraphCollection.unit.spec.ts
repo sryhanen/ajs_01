@@ -90,15 +90,10 @@ describe('ParagraphCollection unit test', () => {
     expect(requestSpy).toHaveBeenCalledExactlyOnceWith(request);
   });
 
-  it('Should delegate EXECUTE_PARAGRAPH request', () => {
+  it('Should handle EXECUTE_PARAGRAPH request', () => {
     requestable = new FakeChannel();
     const paragraphId = 'para1';
-    const fakeParagraph = new ServerParagraphFakeImpl(new IdFakeImpl(paragraphId)).paragraphState();
-    const paragraphs = [
-      fakeParagraph
-    ];
-    const notebookState = new ServerNotebookFakeWithParagraphs(new ServerNotebookFakeImpl(), paragraphs).notebookState();
-    paragraphCollection = new ParagraphCollectionImpl(requestable, new WebSocketPayloadImpl(notebookState));
+    paragraphCollection = new ParagraphCollectionImpl(requestable, new WebSocketPayloadImpl(new ServerNotebookFakeImpl().notebookState()));
     const executeParagraphRequest = {
       op:'EXECUTE_PARAGRAPH',
       data:{
@@ -108,12 +103,9 @@ describe('ParagraphCollection unit test', () => {
     const spy = vi.spyOn(requestable, 'request');
     paragraphCollection.request(executeParagraphRequest);
     const expectedRequest = {
-      op:'RUN_PARAGRAPH',
+      op:'START_EXECUTION',
       data:{
-        id:paragraphId,
-        paragraph:fakeParagraph.text,
-        config:fakeParagraph.config,
-        params:fakeParagraph.settings.params
+        paragraphId:paragraphId,
       }
     };
     expect(spy).toHaveBeenCalledExactlyOnceWith(expectedRequest);

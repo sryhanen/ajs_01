@@ -126,8 +126,12 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
 
   private executeParagraphRequest(webSocketResponse:WebSocketResponse):void {
     const executableParagraphId = webSocketResponse.dataAsWebSocketPayload().stringProperty('paragraphId');
-    const executableParagraph = this._paragraphs().get(executableParagraphId);
-    executableParagraph.run();
+    this._requestable.request({
+      op:'START_EXECUTION',
+      data:{
+        paragraphId:executableParagraphId,
+      }
+    });
   }
 
   private handleParagraphResponse(webSocketResponse:WebSocketResponse):void{
