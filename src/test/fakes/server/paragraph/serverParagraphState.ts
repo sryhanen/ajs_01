@@ -45,17 +45,13 @@
  */
 import {ServerOutputState} from '../output/serverOutputState';
 import {ServerEditorState} from '../editor/serverEditorState';
+import {ServerExecutionState} from '../execution/serverExecutionState';
 
 export type ServerParagraphState = {
   id: string;
   title?: string;
-  config:object
+  config:object;
   output?: ServerOutputState;
-  editor: ServerEditorState,
-  execution:{
-    status:string,
-    user:string,
-    dateStarted:string,
-    dateFinished:string,
-  }
+  editor: ServerEditorState;
+  execution:ServerExecutionState;
 };

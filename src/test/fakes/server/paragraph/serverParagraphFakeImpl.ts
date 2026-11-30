@@ -49,33 +49,30 @@ import {IdFakeImpl} from '../id/idFakeImpl';
 import {ServerParagraphConfigFakeImpl} from '../paragraphConfig/serverParagraphConfigFakeImpl';
 import {IdFake} from '../id/idFake';
 import {ServerParagraphConfigFake} from '../paragraphConfig/serverParagraphConfigFake';
-import {DateFakeImpl} from '../date/dateFakeImpl';
 import {ServerEditorFake} from '../editor/serverEditorFake';
 import {ServerEditorFakeImpl} from '../editor/serverEditorFakeImpl';
+import {ServerExecutionFake} from '../execution/serverExecutionFake';
+import {ServerExecutionFakeImpl} from '../execution/serverExecutionFakeImpl';
 
 export class ServerParagraphFakeImpl implements ServerParagraphFake {
   private readonly _id:IdFake;
   private readonly _defaultConfig: ServerParagraphConfigFake;
   private readonly _defaultEditor: ServerEditorFake;
+  private readonly _execution:ServerExecutionFake;
 
   constructor(paragraphId:IdFake = new IdFakeImpl()) {
     this._id = paragraphId;
     this._defaultConfig = new ServerParagraphConfigFakeImpl();
     this._defaultEditor = new ServerEditorFakeImpl('');
+    this._execution  = new ServerExecutionFakeImpl();
   }
 
   paragraphState(): ServerParagraphState {
-    const dateNow = new DateFakeImpl(Date.now()).toString();
     return {
       id: this._id.id(),
-      config: this._defaultConfig.configState(),
+      config:this._defaultConfig.configState(),
       editor:this._defaultEditor.editorState(),
-      execution:{
-        status:'READY',
-        user:'anonymous',
-        dateStarted:dateNow,
-        dateFinished:dateNow,
-      }
+      execution:this._execution.executionState(),
     };
   }
 }
