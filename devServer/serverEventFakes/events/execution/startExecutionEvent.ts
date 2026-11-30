@@ -102,11 +102,8 @@ export class StartExecutionEvent implements ServerEventFake{
       const clearOutputMessage = new ClearOutputServerResponse(noteId, paragraphId);
       this._webSocket.send(clearOutputMessage.toJson());
       const notebook = this._noteService.find(noteId);
-      notebook.paragraphs.map(p => {
-        if(p.id === paragraphId) {
-          p.output = undefined;
-        }
-      });
+      const paragraph = notebook.paragraphs.find(p => p.id === paragraphId);
+      delete paragraph.output;
       this._noteService.update(notebook);
     },1000);
   }
@@ -119,16 +116,13 @@ export class StartExecutionEvent implements ServerEventFake{
       const finishedStatus = new ExecutionStatusServerResponse(status, user, dateStarted, dateFinished, noteId, paragraphId);
       this._webSocket.send(finishedStatus.toJson());
       const notebook = this._noteService.find(noteId);
-      notebook.paragraphs.map(p => {
-        if(p.id === paragraphId) {
-          p.execution = {
-            status: status,
-            user: user,
-            dateFinished: dateFinished,
-            dateStarted: dateStarted,
-          };
-        }
-      });
+      const paragraph = notebook.paragraphs.find(p => p.id === paragraphId);
+      paragraph.execution = {
+        status: status,
+        user: user,
+        dateFinished: dateFinished,
+        dateStarted: dateStarted,
+      };
       this._noteService.update(notebook);
     },simulatedEventTimeLength);
   }
@@ -136,21 +130,18 @@ export class StartExecutionEvent implements ServerEventFake{
   private sendInitialExecutionStatusMessages(dateStarted:string, noteId:string, paragraphId:string):void{
     const dateFinished = '';
     const user = 'anonymous';
+    const notebook = this._noteService.find(noteId);
+    const paragraph = notebook.paragraphs.find(p => p.id === paragraphId);
     setTimeout(() => {
       const status = 'PENDING';
       const pendingStatus = new ExecutionStatusServerResponse(status, user, dateStarted, dateFinished, noteId, paragraphId);
       this._webSocket.send(pendingStatus.toJson());
-      const notebook = this._noteService.find(noteId);
-      notebook.paragraphs.map(p => {
-        if(p.id === paragraphId) {
-          p.execution = {
-            status: status,
-            user: user,
-            dateFinished: dateFinished,
-            dateStarted: dateStarted,
-          };
-        }
-      });
+      paragraph.execution = {
+        status: status,
+        user: user,
+        dateFinished: dateFinished,
+        dateStarted: dateStarted,
+      };
       this._noteService.update(notebook);
     }, 500);
     setTimeout(() => {
@@ -158,16 +149,12 @@ export class StartExecutionEvent implements ServerEventFake{
       const runningStatus = new ExecutionStatusServerResponse(status, user, dateStarted, dateFinished, noteId, paragraphId);
       this._webSocket.send(runningStatus.toJson());
       const notebook = this._noteService.find(noteId);
-      notebook.paragraphs.map(p => {
-        if(p.id === paragraphId) {
-          p.execution = {
-            status: status,
-            user: user,
-            dateFinished: dateFinished,
-            dateStarted: dateStarted,
-          };
-        }
-      });
+      paragraph.execution = {
+        status: status,
+        user: user,
+        dateFinished: dateFinished,
+        dateStarted: dateStarted,
+      };
       this._noteService.update(notebook);
     }, 1000);
   }
@@ -188,6 +175,8 @@ export class StartExecutionEvent implements ServerEventFake{
     const rowCount = 100;
     const rawData = this._dataTablesDataFactory.rawData(rowCount);
     const startIndex = 0;
+    const notebook = this._noteService.find(noteId);
+    const paragraph = notebook.paragraphs.find(p => p.id === paragraphId);
     for (let i = 0; i < batchUpdateCount; i++) {
       const timeout = (i+1) * interval;
       const draw = i+1;
@@ -197,12 +186,7 @@ export class StartExecutionEvent implements ServerEventFake{
         const interimOutput = this._fakeOutputPayloadFactory.dataTablesOutputPayload(interimOutputData);
         const outputMessage = new ParagraphOutputServerResponse(paragraphId, noteId, interimOutput);
         this._webSocket.send(outputMessage.toJson());
-        const notebook = this._noteService.find(noteId);
-        notebook.paragraphs.map(p => {
-          if(p.id === paragraphId) {
-            p.output = interimOutput;
-          }
-        });
+        paragraph.output = interimOutput;
         this._noteService.update(notebook);
       }, timeout);
     }
@@ -213,12 +197,7 @@ export class StartExecutionEvent implements ServerEventFake{
       const finalOutput= this._fakeOutputPayloadFactory.dataTablesOutputPayload(finalOutputData);
       const paragraphOutputResponse = new ParagraphOutputServerResponse(paragraphId, noteId, finalOutput);
       this._webSocket.send(paragraphOutputResponse.toJson());
-      const notebook = this._noteService.find(noteId);
-      notebook.paragraphs.map(p => {
-        if(p.id === paragraphId) {
-          p.output = finalOutput;
-        }
-      });
+      paragraph.output = finalOutput;
       this._noteService.update(notebook);
     }, simulatedEventTimeLength);
   }
