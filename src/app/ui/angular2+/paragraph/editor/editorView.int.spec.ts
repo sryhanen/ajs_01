@@ -54,6 +54,11 @@ import {RenderNodeFake} from '../../../../../test/fakes/app/renderNode/renderNod
 import {
   FakeComponentRegistryProvider
 } from '../../../../../test/fakes/app/componentRegistry/fakeComponentRegistryProvider';
+import {ServerParagraphFakeImpl} from '../../../../../test/fakes/server/paragraph/serverParagraphFakeImpl';
+import {
+  ServerParagraphFakeWithEditor
+} from '../../../../../test/fakes/server/paragraph/withEditor/serverParagraphFakeWithEditor';
+import {ServerEditorFakeImpl} from '../../../../../test/fakes/server/editor/serverEditorFakeImpl';
 
 describe('EditorView functional test', () => {
   let componentRef:ComponentRef<EditorView>;
@@ -83,14 +88,8 @@ describe('EditorView functional test', () => {
 
   it('Should re-render editor on editorRule update', () => {
     const editorTextContent = 'some text content';
-    const paragraphState =  new WebSocketPayloadImpl({
-      status:'',
-      config:{
-        fontSize:0,
-        lineNumbers:false,
-      },
-      text:editorTextContent
-    });
+    const fakeParagraph = new ServerParagraphFakeWithEditor(new ServerParagraphFakeImpl(), new ServerEditorFakeImpl(editorTextContent));
+    const paragraphState =  new WebSocketPayloadImpl(fakeParagraph.paragraphState());
     componentRef.setInput('editorRules', [
       new EditorStateRule(paragraphState)
     ]);

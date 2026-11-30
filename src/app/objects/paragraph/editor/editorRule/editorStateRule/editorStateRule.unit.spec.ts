@@ -48,13 +48,14 @@ import ace from 'ace-builds';
 import {WebSocketPayloadImpl} from '../../../../webSocket/webSocketPayload/webSocketPayloadImpl';
 import {ServerParagraphFakeImpl} from '../../../../../../test/fakes/server/paragraph/serverParagraphFakeImpl';
 import {
-  ServerParagraphFakeWithText
-} from '../../../../../../test/fakes/server/paragraph/withText/serverParagraphFakeWithText';
+  ServerParagraphFakeWithEditor
+} from '../../../../../../test/fakes/server/paragraph/withEditor/serverParagraphFakeWithEditor';
+import {ServerEditorFakeImpl} from '../../../../../../test/fakes/server/editor/serverEditorFakeImpl';
 
 describe('EditorStateRule unit test', () => {
   const fontSize = 12;
   const textValue = 'some text value';
-  const paragraphState = new ServerParagraphFakeWithText(new ServerParagraphFakeImpl(), textValue).paragraphState();
+  const paragraphState = new ServerParagraphFakeWithEditor(new ServerParagraphFakeImpl(), new ServerEditorFakeImpl(textValue)).paragraphState();
   const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphState));
 
   it('Should apply editor state', () => {

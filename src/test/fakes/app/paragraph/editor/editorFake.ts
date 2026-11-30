@@ -55,6 +55,8 @@ export class EditorFake implements Editor {
     this._printSignal = signal(new RenderNodeFake());
   }
 
+  configureReadonly(readonly: boolean): void {}
+
   clear(): void {}
 
   print(): Signal<RenderNode> {
