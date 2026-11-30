@@ -60,6 +60,7 @@ import {WebSocketResponse} from '../../src/app/objects/webSocket/response/webSoc
 import {RemoveParagraphEvent} from '../serverEventFakes/events/removeParagraphEvent';
 import {StartExecutionEvent} from '../serverEventFakes/events/execution/startExecutionEvent';
 import {EditorTextEvent} from '../serverEventFakes/events/editor/editorTextEvent';
+import {ParagraphTitleEvent} from '../serverEventFakes/events/paragraph/paragraphTitleEvent';
 
 export class FakeServerEventsImpl implements FakeServerEvents {
   private readonly _fakeServerEvents: Map<string, ServerEventFake>;
@@ -78,6 +79,7 @@ export class FakeServerEventsImpl implements FakeServerEvents {
       new RemoveParagraphEvent(webSocket, noteService),
       new StartExecutionEvent(webSocket, noteService),
       new EditorTextEvent(noteService),
+      new ParagraphTitleEvent(webSocket, noteService),
     ];
     this._fakeServerEvents = new Map(
       fakeServerEventsArray.map((event: ServerEventFake) => [event.eventId(), event])
