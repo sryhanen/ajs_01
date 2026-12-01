@@ -52,6 +52,10 @@ import {Actions} from './actions';
 import {RenderNodeImpl} from '../../rendering/renderNode/renderNodeImpl';
 import {RegisteredComponents} from '../../../ui/angular2+/componentRegistry/registeredComponents';
 import {Width} from '../width/width';
+import {Editor} from '../editor/editor';
+import {ExecutionImpl} from '../execution/executionImpl';
+import {WebSocketPayload} from '../../webSocket/webSocketPayload/webSocketPayload';
+import {Requestable} from '../../channel/requestable';
 
 export class ActionsImpl implements Actions {
   private readonly _executor:Signal<RenderNode>;
@@ -62,60 +66,83 @@ export class ActionsImpl implements Actions {
   private readonly _removeParagraph:RenderNode;
   private readonly _toggleParagraphExecution:RenderNode;
   private readonly _selectWidth:RenderNode;
+  private readonly _execution:Execution;
+  private readonly _requestable:Requestable;
 
   constructor(
-    execution:Execution,
+    editor:Editor,
     output:Output,
     paragraph:Paragraph,
     width:Width,
+    paragraphState:WebSocketPayload,
+    execution:Execution = new ExecutionImpl(this, paragraphState, editor),
   ) {
-    this._executor = execution.executor();
-    this._executionStatus = execution.executionStatus();
+    this._requestable = paragraph;
+    this._execution = execution;
+    this._executor = this._execution.executor();
+    this._executionStatus = this._execution.executionStatus();
     this._clearOutput = new RenderNodeImpl(RegisteredComponents.CLEAR_OUTPUT_VIEW, computed(() => ({
       clearOutputCallback:() => output.clear(),
-      disable:execution.executionIsOngoing()()
+      disable:this._execution.executionIsOngoing()()
     })));
     this._copyParagraph = new RenderNodeImpl(RegisteredComponents.COPY_PARAGRAPH_VIEW, computed(() => ({
-      copyParagraphCallback: () => paragraph.request({
+      copyParagraphCallback: () => this._requestable.request({
         op:'COPY_PARAGRAPH',
         data:{}
       }),
-      disable:execution.executionIsOngoing()()
+      disable:this._execution.executionIsOngoing()()
     })));
     this._paragraphLink = new RenderNodeImpl(RegisteredComponents.PARAGRAPH_LINK_VIEW, computed(() => ({
       paragraphId:paragraph.id()
     })));
     this._removeParagraph = new RenderNodeImpl(RegisteredComponents.REMOVE_PARAGRAPH_VIEW, computed(() => ({
-      removeParagraphCallback:() => paragraph.request({
+      removeParagraphCallback:() => this._requestable.request({
         op:'PARAGRAPH_REMOVE',
         data:{}
       }),
-      disable:execution.executionIsOngoing()()
+      disable:this._execution.executionIsOngoing()()
     })));
-    this._toggleParagraphExecution = execution.toggler();
+    this._toggleParagraphExecution = this._execution.toggler();
     this._selectWidth = width.selector();
   }
 
-  actions(): {
-    executor:Signal<RenderNode>,
-    executionStatus:RenderNode,
-    clearOutput:RenderNode,
-    copyParagraph:RenderNode,
-    paragraphLink:RenderNode,
-    removeParagraph:RenderNode,
-    toggleParagraphExecution:RenderNode,
-    selectWidth:RenderNode,
-  } {
-    return {
-      executor: this._executor,
-      executionStatus:this._executionStatus,
-      clearOutput: this._clearOutput,
-      copyParagraph: this._copyParagraph,
-      paragraphLink: this._paragraphLink,
-      removeParagraph:this._removeParagraph,
-      toggleParagraphExecution:this._toggleParagraphExecution,
-      selectWidth:this._selectWidth,
-    };
+  response(json: object): void {
+    this._execution.response(json);
   }
 
+  request(json: object):void {
+    this._requestable.request(json);
+  }
+
+  executor(): Signal<RenderNode> {
+    return this._executor;
+  }
+
+  executionStatus(): RenderNode {
+    return this._executionStatus;
+  }
+
+  clearOutput(): RenderNode {
+    return this._clearOutput;
+  }
+
+  copyParagraph(): RenderNode {
+    return this._copyParagraph;
+  }
+
+  paragraphLink(): RenderNode {
+    return this._paragraphLink;
+  }
+
+  removeParagraph(): RenderNode {
+    return this._removeParagraph;
+  }
+
+  toggleParagraphExecution(): RenderNode {
+    return this._toggleParagraphExecution;
+  }
+
+  selectWidth(): RenderNode {
+    return this._selectWidth;
+  }
 }

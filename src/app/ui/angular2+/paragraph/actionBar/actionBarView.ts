@@ -57,17 +57,17 @@ import {ActionDropdown} from './dropdown/actionDropdown';
   template: `
     <div class="controls-container d-flex align-items-center">
       <div class="controls">
-        <render-node-host [renderNode]="actions().actions().executor()"></render-node-host>
-        <render-node-host [renderNode]="actions().actions().clearOutput"></render-node-host>
-        <render-node-host [renderNode]="actions().actions().copyParagraph"></render-node-host>
-        <render-node-host [renderNode]="actions().actions().paragraphLink"></render-node-host>
+        <render-node-host [renderNode]="actions().executor()()"></render-node-host>
+        <render-node-host [renderNode]="actions().clearOutput()"></render-node-host>
+        <render-node-host [renderNode]="actions().copyParagraph()"></render-node-host>
+        <render-node-host [renderNode]="actions().paragraphLink()"></render-node-host>
       </div>
       <div class="ms-auto d-flex align-items-center">
-        <render-node-host [renderNode]="actions().actions().executionStatus"></render-node-host>
+        <render-node-host [renderNode]="actions().executionStatus()"></render-node-host>
       </div>
       @let actionDropDownActions = [
-        actions().actions().toggleParagraphExecution,
-        actions().actions().selectWidth
+        actions().toggleParagraphExecution(),
+        actions().selectWidth()
       ];
       <action-dropdown [actions]="actionDropDownActions">
         <ng-content></ng-content>

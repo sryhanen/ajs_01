@@ -45,19 +45,18 @@
  */
 import {Signal} from '@angular/core';
 import {RenderNode} from '../../rendering/renderNode/renderNode';
+import {Channel} from '../../channel/channel';
 
 /**
  * Actions is a collection of UI actions for paragraph
  */
-export interface Actions {
-  actions():{
-    executor:Signal<RenderNode>,
-    executionStatus:RenderNode,
-    clearOutput:RenderNode,
-    copyParagraph:RenderNode,
-    paragraphLink:RenderNode,
-    removeParagraph:RenderNode,
-    toggleParagraphExecution:RenderNode,
-    selectWidth:RenderNode,
-  }
+export interface Actions extends Channel {
+  executor():Signal<RenderNode>;
+  executionStatus():RenderNode;
+  clearOutput():RenderNode;
+  copyParagraph():RenderNode;
+  paragraphLink():RenderNode;
+  removeParagraph():RenderNode;
+  toggleParagraphExecution():RenderNode;
+  selectWidth():RenderNode;
 }

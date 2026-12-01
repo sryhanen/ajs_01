@@ -60,50 +60,48 @@ import {EditorImpl} from './editor/editorImpl';
 import {Editor} from './editor/editor';
 import {DplLogImpl} from './dplLog/dplLogImpl';
 import {DplLog} from './dplLog/dplLog';
-import {ExecutionImpl} from './execution/executionImpl';
-import {Execution} from './execution/execution';
 import {TitleImpl} from './title/titleImpl';
 import {Title} from './title/title';
 import {ActionsImpl} from './actions/actionsImpl';
 import {WidthImpl} from './width/widthImpl';
 import {Width} from './width/width';
+import {Actions} from './actions/actions';
 
 export class ParagraphImpl implements Paragraph {
   private readonly _requestable: Requestable;
   private readonly _editor: Editor;
   private readonly _dplLog:DplLog;
   private readonly _output: Output;
-  private readonly _execution: Execution;
   private readonly _title:Title;
   private readonly _paragraphState: WebSocketPayload;
   private readonly _renderNode: Signal<RenderNode>;
   private readonly _paragraphIdFilter: WebSocketResponsePropertyEqualsFilter;
   private readonly _width:Width;
+  private readonly _actions: Actions;
 
   constructor(requestable:Requestable,
               paragraphState:WebSocketPayload,
               editor:Editor = new EditorImpl(this, paragraphState),
               output:Output = new OutputImpl(this, paragraphState),
               dplLog:DplLog = new DplLogImpl(),
-              execution:Execution = new ExecutionImpl(this, paragraphState, editor),
               title:Title = new TitleImpl(this.titleValue(paragraphState), this),
               width:Width = new WidthImpl(this, paragraphState),
+              actions:Actions = new ActionsImpl(editor, output, this, width, paragraphState),
   ) {
     this._requestable = requestable;
     this._paragraphState = paragraphState;
     this._editor = editor;
     this._dplLog = dplLog;
     this._output = output;
-    this._execution = execution;
     this._title = title;
     this._width = width;
-    const actions = new ActionsImpl(this._execution, this._output, this, this._width);
+    this._actions = actions;
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.PARAGRAPH_VIEW, computed(() => ({
       paragraphId:this.id(),
       width:this._width.currentWidth()(),
       title:this._title.print()(),
       editor:this._editor.print()(),
-      actions: actions,
+      actions: this._actions,
       dplLog:dplLog.print()(),
       output:this._output.print()(),
     }))));
@@ -138,7 +136,7 @@ export class ParagraphImpl implements Paragraph {
       this._output.response(response);
       this._editor.response(response);
       this._dplLog.response(response);
-      this._execution.response(response);
+      this._actions.response(response);
       this._title.response(response);
       this._width.response(response);
     }
