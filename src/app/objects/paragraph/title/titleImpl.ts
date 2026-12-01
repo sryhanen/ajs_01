@@ -51,14 +51,15 @@ import {RegisteredComponents} from '../../../ui/angular2+/componentRegistry/regi
 import {Requestable} from '../../channel/requestable';
 import {WebSocketResponseImpl} from '../../webSocket/response/webSocketResponseImpl';
 import {WebSocketPayloadImpl} from '../../webSocket/webSocketPayload/webSocketPayloadImpl';
+import {WebSocketPayload} from '../../webSocket/webSocketPayload/webSocketPayload';
 
 export class TitleImpl implements Title{
   private readonly _titleText:WritableSignal<string>;
   private readonly _requestable:Requestable;
   private readonly _printSignal:Signal<RenderNode>;
 
-  constructor(title:string, requestable:Requestable) {
-    this._titleText = signal(title, {equal: () => false});
+  constructor(paragraphState:WebSocketPayload, requestable:Requestable) {
+    this._titleText = signal(this.titleText(paragraphState));
     this._requestable = requestable;
     this._printSignal = signal(new RenderNodeImpl(RegisteredComponents.TITLE_VIEW, computed(() => ({
       titleText:this._titleText(),
@@ -85,5 +86,9 @@ export class TitleImpl implements Title{
         title:this._titleText(),
       }
     });
+  }
+
+  private titleText(paragraphState:WebSocketPayload):string {
+    return paragraphState.propertyExists('title') ? paragraphState.stringProperty('title') : '';
   }
 }

@@ -84,7 +84,7 @@ export class ParagraphImpl implements Paragraph {
               editor:Editor = new EditorImpl(this, paragraphState),
               output:Output = new OutputImpl(this, paragraphState),
               dplLog:DplLog = new DplLogImpl(),
-              title:Title = new TitleImpl(this.titleValue(paragraphState), this),
+              title:Title = new TitleImpl(paragraphState, this),
               width:Width = new WidthImpl(this, paragraphState),
               actions:Actions = new ActionsImpl(editor, output, this, width, paragraphState),
   ) {
@@ -140,9 +140,5 @@ export class ParagraphImpl implements Paragraph {
       this._title.response(response);
       this._width.response(response);
     }
-  }
-
-  private titleValue(paragraphState:WebSocketPayload):string {
-    return paragraphState.propertyExists('title') ? paragraphState.stringProperty('title') : '';
   }
 }
