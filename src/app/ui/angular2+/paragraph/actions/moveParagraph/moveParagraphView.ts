@@ -49,42 +49,29 @@ import {Component, input} from '@angular/core';
   selector: 'move-paragraph',
   template: `
     <div class="vstack">
-      @if(currentIndex() !== 1){
-        <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraph(0)">
-          <i class="fa-solid fa-angles-up"></i>
-          <p class="mb-0">Move to the top</p>
-        </button>
-      }
-      @if(currentIndex() !== 1){
-        @let newIndex = currentIndex() - 1;
-        <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraph(newIndex)">
-          <i class="fa-solid fa-angle-up"></i>
-          <p class="mb-0">Move up</p>
-        </button>
-      }
-      @if(currentIndex() < highestIndex()){
-        @let newIndex = currentIndex() + 1;
-        <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraph(newIndex)">
-          <i class="fa-solid fa-angle-down"></i>
-          <p class="mb-0">Move down</p>
-        </button>
-      }
-      @if(currentIndex() < highestIndex()){
-        <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraph(highestIndex())">
-          <i class="fa-solid fa-angles-down"></i>
-          <p class="mb-0">Move to the bottom</p>
-        </button>
-      }
+      <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraph('top')">
+        <i class="fa-solid fa-angles-up"></i>
+        <p class="mb-0">Move to the top</p>
+      </button>
+      <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraph('up')">
+        <i class="fa-solid fa-angle-up"></i>
+        <p class="mb-0">Move up</p>
+      </button>
+      <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraph('down')">
+        <i class="fa-solid fa-angle-down"></i>
+        <p class="mb-0">Move down</p>
+      </button>
+      <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraph('bottom')">
+        <i class="fa-solid fa-angles-down"></i>
+        <p class="mb-0">Move to the bottom</p>
+      </button>
     </div>
   `
 })
 export class MoveParagraphView {
-  currentIndex = input.required<number>();
-  highestIndex = input.required<number>();
-  paragraphId = input.required<string>();
-  moveParagraphCallback = input.required<(index:number, paragraphId:string) => void>();
+  moveParagraphCallback = input.required<(position:string) => void>();
 
-  moveParagraph(index:number):void{
-    this.moveParagraphCallback()(index, this.paragraphId());
+  moveParagraph(position:string):void{
+    this.moveParagraphCallback()(position);
   }
 }

@@ -65,6 +65,7 @@ export class ActionsImpl implements Actions {
   private readonly _paragraphLink:RenderNode;
   private readonly _removeParagraph:RenderNode;
   private readonly _toggleParagraphExecution:RenderNode;
+  private readonly _moveParagraph:RenderNode;
   private readonly _selectWidth:RenderNode;
   private readonly _execution:Execution;
   private readonly _requestable:Requestable;
@@ -104,6 +105,14 @@ export class ActionsImpl implements Actions {
     })));
     this._toggleParagraphExecution = this._execution.toggler();
     this._selectWidth = width.selector();
+    this._moveParagraph = new RenderNodeImpl(RegisteredComponents.MOVE_PARAGRAPH_VIEW, computed(() => ({
+      moveParagraphCallback: (position:string) => this._requestable.request({
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:position
+        }
+      })
+    })));
   }
 
   response(json: object): void {
@@ -144,5 +153,9 @@ export class ActionsImpl implements Actions {
 
   selectWidth(): RenderNode {
     return this._selectWidth;
+  }
+
+  moveParagraph(): RenderNode {
+    return this._moveParagraph;
   }
 }

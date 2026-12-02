@@ -62,7 +62,9 @@ import {RenderNodeRootView} from '../../../renderNodeRoot/renderNodeRootView';
       <div class="dropdown-menu w-auto">
           @for(action of actions(); track $index){
             <render-node-host class="input-group" [renderNode]="action"></render-node-host>
-            <hr>
+            @if(!$last){
+              <hr>
+            }
           }
       </div>
     </div>

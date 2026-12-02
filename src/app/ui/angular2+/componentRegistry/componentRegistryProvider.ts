@@ -74,6 +74,7 @@ import {ParagraphLinkView} from '../paragraph/actions/paragraphLink/paragraphLin
 import {RemoveParagraphView} from '../paragraph/actions/removeParagraph/removeParagraphView';
 import {TogglerView} from '../paragraph/execution/togglerView';
 import {WidthSelectView} from '../paragraph/actions/widthSelect/widthSelectView';
+import {MoveParagraphView} from '../paragraph/actions/moveParagraph/moveParagraphView';
 
 export const ComponentRegistryProvider: Provider = {
   provide: COMPONENT_REGISTRY,
@@ -105,6 +106,7 @@ export const ComponentRegistryProvider: Provider = {
     [RegisteredComponents.PARAGRAPH_LINK_VIEW, ParagraphLinkView],
     [RegisteredComponents.REMOVE_PARAGRAPH_VIEW, RemoveParagraphView],
     [RegisteredComponents.TOGGLER_VIEW, TogglerView],
-    [RegisteredComponents.WIDTH_SELECT_VIEW, WidthSelectView]
+    [RegisteredComponents.WIDTH_SELECT_VIEW, WidthSelectView],
+    [RegisteredComponents.MOVE_PARAGRAPH_VIEW, MoveParagraphView]
   ])
 };

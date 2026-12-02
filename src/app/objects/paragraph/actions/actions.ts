@@ -59,4 +59,5 @@ export interface Actions extends Channel {
   removeParagraph():RenderNode;
   toggleParagraphExecution():RenderNode;
   selectWidth():RenderNode;
+  moveParagraph():RenderNode;
 }

@@ -67,7 +67,8 @@ import {ActionDropdown} from './dropdown/actionDropdown';
       </div>
       @let actionDropDownActions = [
         actions().toggleParagraphExecution(),
-        actions().selectWidth()
+        actions().selectWidth(),
+        actions().moveParagraph()
       ];
       <action-dropdown [actions]="actionDropDownActions"></action-dropdown>
     </div>
