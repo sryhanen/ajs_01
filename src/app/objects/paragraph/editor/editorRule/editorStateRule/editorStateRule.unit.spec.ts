@@ -50,25 +50,155 @@ import {WebSocketPayloadImpl} from '../../../../webSocket/webSocketPayload/webSo
 describe('EditorStateRule unit test', () => {
   const fontSize = 12;
   const textValue = 'some text value';
-  const paragraphData = {
-    status:'RUNNING',
-    text:textValue,
-    config:{
-      fontSize: fontSize,
-      lineNumbers: false,
-    }
-  };
-  const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
 
-  it('Should apply editor state', () => {
+  it('Should have max lines', () => {
+    const paragraphData = {
+      status:'RUNNING',
+      text:textValue,
+      config:{
+        fontSize: fontSize,
+        lineNumbers: false,
+      }
+    };
     const editor = ace.edit(document.createElement('div'));
+    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
+    editorStateRule.applyTo(editor);
+    expect(editor.getOption('maxLines')).toEqual(30);
+  });
+
+  it('Should use wrap mode', () => {
+    const paragraphData = {
+      status:'RUNNING',
+      text:textValue,
+      config:{
+        fontSize: fontSize,
+        lineNumbers: false,
+      }
+    };
+    const editor = ace.edit(document.createElement('div'));
+    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
+    editorStateRule.applyTo(editor);
+    expect(editor.getSession().getUseWrapMode()).toBe(true);
+  });
+
+
+  it('Should not show fold widgets', () => {
+    const paragraphData = {
+      status:'RUNNING',
+      text:textValue,
+      config:{
+        fontSize: fontSize,
+        lineNumbers: false,
+      }
+    };
+    const editor = ace.edit(document.createElement('div'));
+    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
+    editorStateRule.applyTo(editor);
+    expect(editor.getShowFoldWidgets()).toBe(false);
+  });
+
+  it('Should not show gutter', () => {
+    const paragraphData = {
+      status:'RUNNING',
+      text:textValue,
+      config:{
+        fontSize: fontSize,
+        lineNumbers: false,
+      }
+    };
+    const editor = ace.edit(document.createElement('div'));
+    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
+    editorStateRule.applyTo(editor);
+    expect(editor.renderer.getShowGutter()).toEqual(false);
+  });
+
+  it('Should show gutter', () => {
+    const paragraphData = {
+      status:'RUNNING',
+      text:textValue,
+      config:{
+        fontSize: fontSize,
+        lineNumbers: true,
+      }
+    };
+    const editor = ace.edit(document.createElement('div'));
+    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
+    editorStateRule.applyTo(editor);
+    expect(editor.renderer.getShowGutter()).toEqual(true);
+  });
+
+  it('Should have fontSize', () => {
+    const paragraphData = {
+      status:'RUNNING',
+      text:textValue,
+      config:{
+        fontSize: fontSize,
+        lineNumbers: false,
+      }
+    };
+    const editor = ace.edit(document.createElement('div'));
+    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
+    editorStateRule.applyTo(editor);
+    expect(editor.getFontSize()).toEqual(fontSize);
+  });
+
+  it('Should have initial text value', () => {
+    const paragraphData = {
+      status:'RUNNING',
+      text:textValue,
+      config:{
+        fontSize: fontSize,
+        lineNumbers: false,
+      }
+    };
+    const editor = ace.edit(document.createElement('div'));
+    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
     editorStateRule.applyTo(editor);
     expect(editor.getValue()).toEqual(textValue);
-    expect(editor.getFontSize()).toEqual(fontSize);
-    expect(editor.getReadOnly()).toEqual(true);
-    expect(editor.renderer.getShowGutter()).toEqual(false);
-    expect(editor.getShowFoldWidgets()).toBe(false);
-    expect(editor.getSession().getUseWrapMode()).toBe(true);
-    expect(editor.getOption('maxLines')).toEqual(30);
+  });
+
+  it('Should be readonly', () => {
+    const paragraphData = {
+      status:'RUNNING',
+      text:textValue,
+      config:{
+        fontSize: fontSize,
+        lineNumbers: false,
+      }
+    };
+    const editor = ace.edit(document.createElement('div'));
+    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
+    editorStateRule.applyTo(editor);
+    expect(editor.getReadOnly()).toBe(true);
+  });
+
+  it('Should be readonly', () => {
+    const paragraphData = {
+      status:'PENDING',
+      text:textValue,
+      config:{
+        fontSize: fontSize,
+        lineNumbers: false,
+      }
+    };
+    const editor = ace.edit(document.createElement('div'));
+    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
+    editorStateRule.applyTo(editor);
+    expect(editor.getReadOnly()).toBe(true);
+  });
+
+  it('Should not be readonly', () => {
+    const paragraphData = {
+      status:'FINISHED',
+      text:textValue,
+      config:{
+        fontSize: fontSize,
+        lineNumbers: false,
+      }
+    };
+    const editor = ace.edit(document.createElement('div'));
+    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
+    editorStateRule.applyTo(editor);
+    expect(editor.getReadOnly()).toBe(false);
   });
 });
