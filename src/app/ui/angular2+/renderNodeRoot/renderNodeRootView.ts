@@ -46,8 +46,10 @@
 import {
   Component,
   inject,
-  input, OnInit, TemplateRef,
+  input,
+  TemplateRef,
   Type, ViewContainerRef,
+  effect, computed, signal
 } from '@angular/core';
 import {COMPONENT_REGISTRY} from '../componentRegistry/componentRegistry';
 import {RenderNode} from '../../../objects/rendering/renderNode/renderNode';
@@ -55,33 +57,45 @@ import {NgComponentOutlet} from '@angular/common';
 
 @Component({
   selector: 'render-node-host',
-  imports: [
-    NgComponentOutlet
-  ],
+  imports: [NgComponentOutlet],
   template: `
-    @if(!renderNode().isStub()){
-      @let component = componentReference(renderNode().componentView());
-      @let inputs = renderNode().inputs();
-      <ng-container *ngComponentOutlet="component; inputs: inputs(); content: projectedNodes"></ng-container>
+    @if (!renderNode().isStub()) {
+      <ng-container
+        [ngComponentOutlet]="resolvedComponent()"
+        [ngComponentOutletInputs]="renderNode().inputs()()"
+        [ngComponentOutletContent]="projectedNodes()"
+      />
     }
-  `
+  `,
 })
-export class RenderNodeRootView implements OnInit {
-  renderNode = input.required<RenderNode>();
-  projectableContent = input<TemplateRef<unknown>>();
-  projectedNodes: Node[][] = [];
-  private viewContainerRef = inject(ViewContainerRef);
+export class RenderNodeRootView {
+  readonly renderNode = input.required<RenderNode>();
+  readonly projectableContent = input<TemplateRef<unknown>>();
 
+  private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly componentRegistry = inject(COMPONENT_REGISTRY);
 
-  protected componentReference(componentId:string):Type<unknown>{
-    return this.componentRegistry.get(componentId);
-  }
+  private readonly viewRootNodes = signal<Node[][]>([]);
+  readonly projectedNodes = computed(() => this.viewRootNodes());
 
-  ngOnInit(): void {
-    if(this.projectableContent()){
-      const embeddedView = this.viewContainerRef.createEmbeddedView(this.projectableContent());
-      this.projectedNodes.push(embeddedView.rootNodes);
-    }
+  readonly resolvedComponent = computed<Type<unknown>>(() => {
+    return this.componentRegistry.get(this.renderNode().componentView());
+  });
+
+  constructor() {
+    effect((onCleanup) => {
+      const template = this.projectableContent();
+      if (!template) {
+        this.viewRootNodes.set([]);
+      }
+      else{
+        const embeddedView = this.viewContainerRef.createEmbeddedView(template);
+        this.viewRootNodes.set([embeddedView.rootNodes]);
+        onCleanup(() => {
+          embeddedView.destroy();
+          this.viewRootNodes.set([]);
+        });
+      }
+    });
   }
 }
