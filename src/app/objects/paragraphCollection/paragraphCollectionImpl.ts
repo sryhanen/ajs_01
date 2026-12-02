@@ -183,7 +183,6 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
     const paragraphId = requestData.stringProperty('paragraphId');
     const position = requestData.stringProperty('position');
     if(this.shouldMove(position, Array.from(this._paragraphs().values()), paragraphId)){
-      console.debug('is moving');
       const TARGET_INDEX_RESOLVERS: Record<string, (fromIndex: number, length: number) => number> = {
         'top': () => 1,
         'bottom': (_fromIndex, length) => length - 1,
@@ -191,6 +190,7 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
         'down': (fromIndex) => fromIndex + 1,
       };
       const targetIndexResolver = TARGET_INDEX_RESOLVERS[position];
+      let newIndex:number;
       this._paragraphs.update((paragraphs) => {
         const movedParagraphs = this.moveItemById(
           Array.from(paragraphs.values()),
@@ -198,7 +198,15 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
           paragraphId,
           targetIndexResolver,
         );
-        return new Map(movedParagraphs.map((p) => [p.id(), p]));
+        newIndex = movedParagraphs.newIndex;
+        return new Map(movedParagraphs.items.map((p) => [p.id(), p]));
+      });
+      this._requestable.request({
+        op: 'MOVE_PARAGRAPH',
+        data: {
+          paragraphId: paragraphId,
+          index: newIndex
+        }
       });
     }
   }
@@ -216,12 +224,12 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
     getId: (item: T) => string,
     id: string,
     resolveTargetIndex: (fromIndex: number, length: number) => number,
-  ): T[] {
+  ): {items: T[], newIndex:number } {
     const fromIndex = items.findIndex((item) => getId(item) === id);
     const toIndex = Math.max(1, resolveTargetIndex(fromIndex, items.length));
     const copy = [...items];
     const [moved] = copy.splice(fromIndex, 1);
     copy.splice(toIndex, 0, moved);
-    return copy;
+    return {items:copy, newIndex:toIndex};
   }
 }
