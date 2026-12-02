@@ -93,13 +93,14 @@ export class EditorStyleView {
   fontSizeOptions = input.required<number[]>();
   currentFontSize = input.required<number>();
   displayLineNumbers = input.required<boolean>();
-  editorStyle = input.required<EditorStyle>();
+  updateFontSizeCallback = input.required<(fontSize:number) => void>();
+  updateLineNumberVisibilityCallback = input.required<(isVisible:boolean) => void>();
 
   updateFontSize(fontSize:number):void{
-    this.editorStyle().updateFontSize(fontSize);
+    this.updateFontSizeCallback()(fontSize);
   }
 
   updateLineNumberVisibility(isVisible:boolean):void{
-    this.editorStyle().updateLineNumberVisibility(isVisible);
+    this.updateLineNumberVisibilityCallback()(isVisible);
   }
 }

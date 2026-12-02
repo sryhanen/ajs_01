@@ -55,10 +55,8 @@ export class EditorStateRule implements EditorRule {
   }
 
   applyTo(editor: Ace.Editor): void {
-    editor.setFontSize(this._editorState.objectPropertyAsPayload('style').numberProperty('fontSize'));
     editor.setValue(this._editorState.stringProperty('text'));
     editor.clearSelection();
-    editor.renderer.setShowGutter(this._editorState.objectPropertyAsPayload('style').booleanProperty('lineNumberVisibility'));
     editor.setShowFoldWidgets(false);
     editor.getSession().setUseWrapMode(true);
     editor.setOption('maxLines', 30);

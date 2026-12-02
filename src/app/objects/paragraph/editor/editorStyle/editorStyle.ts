@@ -47,9 +47,9 @@ import {Printable} from '../../../rendering/printable/printable';
 import {Respondable} from '../../../channel/respondable';
 
 /**
- * Editor style allows user to inspect and select style rules for ace editor instance
+ * Editor style applies initial style to ace editor.
+ * It allows user to inspect and select style rules for ace editor instance.
  */
 export interface EditorStyle extends Printable, Respondable{
-  updateFontSize(fontSize: number): void;
-  updateLineNumberVisibility(lineNumberVisibility: boolean): void;
+  apply():void;
 }

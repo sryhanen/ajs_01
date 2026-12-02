@@ -53,7 +53,6 @@ import {
 import {ServerEditorFakeImpl} from '../../../../../../test/fakes/server/editor/serverEditorFakeImpl';
 
 describe('EditorStateRule unit test', () => {
-  const fontSize = 12;
   const textValue = 'some text value';
   const paragraphState = new ServerParagraphFakeWithEditor(new ServerParagraphFakeImpl(), new ServerEditorFakeImpl(textValue)).paragraphState();
   const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphState));
@@ -62,9 +61,7 @@ describe('EditorStateRule unit test', () => {
     const editor = ace.edit(document.createElement('div'));
     editorStateRule.applyTo(editor);
     expect(editor.getValue()).toEqual(textValue);
-    expect(editor.getFontSize()).toEqual(fontSize);
     expect(editor.getReadOnly()).toEqual(false);
-    expect(editor.renderer.getShowGutter()).toEqual(true);
     expect(editor.getShowFoldWidgets()).toBe(false);
     expect(editor.getSession().getUseWrapMode()).toBe(true);
     expect(editor.getOption('maxLines')).toEqual(30);

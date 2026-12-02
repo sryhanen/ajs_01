@@ -51,7 +51,6 @@ import {RenderNodeImpl} from '../../../rendering/renderNode/renderNodeImpl';
 import {RegisteredComponents} from '../../../../ui/angular2+/componentRegistry/registeredComponents';
 import {WebSocketPayload} from '../../../webSocket/webSocketPayload/webSocketPayload';
 import {Requestable} from '../../../channel/requestable';
-import {WebSocketResponse} from '../../../webSocket/response/webSocketResponse';
 import {WebSocketResponseImpl} from '../../../webSocket/response/webSocketResponseImpl';
 import {WebSocketPayloadImpl} from '../../../webSocket/webSocketPayload/webSocketPayloadImpl';
 
@@ -61,7 +60,7 @@ export class EditorStyleImpl implements EditorStyle {
   private readonly _printSignal:Signal<RenderNode>;
   private readonly _currentFontSize:WritableSignal<number>;
   private readonly _displayLineNumbers:WritableSignal<boolean>;
-  private readonly _responseEvents:Readonly<Record<string, (webSocketResponse:WebSocketResponse) => void>>;
+  private readonly _style:WebSocketPayload;
 
   constructor(editor:ace.Ace.Editor,
               requestable:Requestable,
@@ -70,53 +69,21 @@ export class EditorStyleImpl implements EditorStyle {
   ) {
     this._editor = editor;
     this._requestable = requestable;
-    const config = paragraphState.objectPropertyAsPayload('config');
-    this._currentFontSize = signal(config.numberProperty('fontSize'));
-    this._displayLineNumbers = signal(config.booleanProperty('lineNumbers'));
+    this._style = paragraphState.objectPropertyAsPayload('editor').objectPropertyAsPayload('style');
+    this._currentFontSize = signal(this._style.numberProperty('fontSize'));
+    this._displayLineNumbers = signal(this._style.booleanProperty('lineNumberVisibility'));
     this._printSignal = signal(new RenderNodeImpl(RegisteredComponents.EDITOR_STYLE_VIEW, computed(() => ({
       fontSizeOptions:fontSizeOptions,
       currentFontSize:this._currentFontSize(),
       displayLineNumbers:this._displayLineNumbers(),
-      editorStyle:this
+      updateFontSizeCallback: (fontSize:number) => this.updateFontSize(fontSize),
+      updateLineNumberVisibilityCallback: (isVisible:boolean)=> this.updateLineNumberVisibility(isVisible)
     }))));
-    this._responseEvents = {
-      'EDITOR_FONT_SIZE': (webSocketResponse:WebSocketResponse) => this.applyFontSize(webSocketResponse.dataAsWebSocketPayload().numberProperty('fontSize')),
-      'EDITOR_LINE_NUMBER_VISIBILITY': (webSocketResponse:WebSocketResponse) => this.applyLineNumberVisibility(webSocketResponse.dataAsWebSocketPayload().booleanProperty('lineNumbers')),
-    };
   }
 
-  private applyFontSize(fontSize: number):void{
-    this._editor.setFontSize(fontSize);
-    this._currentFontSize.set(fontSize);
-  }
-
-  updateFontSize(fontSize: number): void {
-    this.applyFontSize(fontSize);
-    if(this._currentFontSize() !== fontSize){
-      this._requestable.request({
-        op:'EDITOR_FONT_SIZE',
-        data:{
-          size:fontSize
-        }
-      });
-    }
-  }
-
-  private applyLineNumberVisibility(isVisible:boolean):void{
-    this._editor.renderer.setShowGutter(isVisible);
-    this._displayLineNumbers.set(isVisible);
-  }
-
-  updateLineNumberVisibility(isVisible: boolean): void {
-    this.applyLineNumberVisibility(isVisible);
-    if(this._displayLineNumbers() !== isVisible){
-      this._requestable.request({
-        op:'EDITOR_LINE_NUMBER_VISIBILITY',
-        data:{
-          isVisible:isVisible
-        }
-      });
-    }
+  apply():void{
+    this._editor.setFontSize(this._style.numberProperty('fontSize'));
+    this._editor.renderer.setShowGutter(this._style.booleanProperty('lineNumberVisibility'));
   }
 
   print(): Signal<RenderNode> {
@@ -126,8 +93,41 @@ export class EditorStyleImpl implements EditorStyle {
   response(json: object): void {
     const webSocketResponse = new WebSocketResponseImpl(new WebSocketPayloadImpl(json));
     const eventId= webSocketResponse.operation();
-    if(eventId in this._responseEvents){
-      this._responseEvents[eventId](webSocketResponse);
+    if(eventId ==='EDITOR_STYLE'){
+      const fontSize = webSocketResponse.dataAsWebSocketPayload().numberProperty('fontSize');
+      const lineNumberVisibility = webSocketResponse.dataAsWebSocketPayload().booleanProperty('lineNumberVisibility');
+      this.applyFontSize(fontSize);
+      this.applyLineNumberVisibility(lineNumberVisibility);
     }
+  }
+
+  private applyFontSize(fontSize: number):void{
+    this._editor.setFontSize(fontSize);
+    this._currentFontSize.set(fontSize);
+  }
+
+  private updateFontSize(fontSize: number): void {
+    this.applyFontSize(fontSize);
+    this._requestable.request({
+      op:'EDITOR_STYLE',
+      data:{
+        fontSize:fontSize
+      }
+    });
+  }
+
+  private applyLineNumberVisibility(isVisible:boolean):void{
+    this._editor.renderer.setShowGutter(isVisible);
+    this._displayLineNumbers.set(isVisible);
+  }
+
+  private updateLineNumberVisibility(isVisible: boolean): void {
+    this.applyLineNumberVisibility(isVisible);
+    this._requestable.request({
+      op:'EDITOR_STYLE',
+      data:{
+        lineNumberVisibility:isVisible
+      }
+    });
   }
 }
