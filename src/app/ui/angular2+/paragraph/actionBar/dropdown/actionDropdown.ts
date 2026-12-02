@@ -64,7 +64,6 @@ import {RenderNodeRootView} from '../../../renderNodeRoot/renderNodeRootView';
             <render-node-host class="input-group" [renderNode]="action"></render-node-host>
             <hr>
           }
-          <ng-content></ng-content>
       </div>
     </div>
   `

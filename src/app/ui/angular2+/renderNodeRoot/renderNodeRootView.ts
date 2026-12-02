@@ -47,9 +47,8 @@ import {
   Component,
   inject,
   input,
-  TemplateRef,
-  Type, ViewContainerRef,
-  effect, computed, signal
+  Type,
+  computed,
 } from '@angular/core';
 import {COMPONENT_REGISTRY} from '../componentRegistry/componentRegistry';
 import {RenderNode} from '../../../objects/rendering/renderNode/renderNode';
@@ -62,40 +61,15 @@ import {NgComponentOutlet} from '@angular/common';
     @if (!renderNode().isStub()) {
       <ng-container
         [ngComponentOutlet]="resolvedComponent()"
-        [ngComponentOutletInputs]="renderNode().inputs()()"
-        [ngComponentOutletContent]="projectedNodes()"
-      />
+        [ngComponentOutletInputs]="renderNode().inputs()()"/>
     }
   `,
 })
 export class RenderNodeRootView {
   readonly renderNode = input.required<RenderNode>();
-  readonly projectableContent = input<TemplateRef<unknown>>();
-
-  private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly componentRegistry = inject(COMPONENT_REGISTRY);
-
-  private readonly viewRootNodes = signal<Node[][]>([]);
-  readonly projectedNodes = computed(() => this.viewRootNodes());
 
   readonly resolvedComponent = computed<Type<unknown>>(() => {
     return this.componentRegistry.get(this.renderNode().componentView());
   });
-
-  constructor() {
-    effect((onCleanup) => {
-      const template = this.projectableContent();
-      if (!template) {
-        this.viewRootNodes.set([]);
-      }
-      else{
-        const embeddedView = this.viewContainerRef.createEmbeddedView(template);
-        this.viewRootNodes.set([embeddedView.rootNodes]);
-        onCleanup(() => {
-          embeddedView.destroy();
-          this.viewRootNodes.set([]);
-        });
-      }
-    });
-  }
 }

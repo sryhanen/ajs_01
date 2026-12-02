@@ -47,27 +47,19 @@ import {Component, input, computed, Signal} from '@angular/core';
 import {RenderNode} from '../../../objects/rendering/renderNode/renderNode';
 import {RenderNodeRootView} from '../renderNodeRoot/renderNodeRootView';
 import {InsertParagraphView} from './insertParagraph/insertParagraphView';
-import {MoveParagraphView} from '../paragraph/actions/moveParagraph/moveParagraphView';
 
 @Component({
   selector: 'paragraph-collection',
   imports: [
     RenderNodeRootView,
     InsertParagraphView,
-    MoveParagraphView
   ],
   template: `
     @let paragraphsSize = paragraphTuple().length;
     @for(paragraph of paragraphTuple(); track paragraph[0]){
       @let index = $index+1;
       <insert-paragraph [addParagraphCallback]="addParagraphCallback()" [index]="index"></insert-paragraph>
-      <ng-template #projectedContent>
-        <move-paragraph [paragraphId]="paragraph[0]"
-                        [moveParagraphCallback]="moveParagraphCallback()"
-                        [currentIndex]="index"
-                        [highestIndex]="paragraphsSize-1"></move-paragraph>
-      </ng-template>
-      <render-node-host [renderNode]="paragraph[1]" [projectableContent]="projectedContent"></render-node-host>
+      <render-node-host [renderNode]="paragraph[1]"></render-node-host>
     }
     <insert-paragraph [addParagraphCallback]="addParagraphCallback()" [index]="paragraphsSize+1"></insert-paragraph>
   `

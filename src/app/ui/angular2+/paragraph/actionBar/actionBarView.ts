@@ -69,9 +69,7 @@ import {ActionDropdown} from './dropdown/actionDropdown';
         actions().toggleParagraphExecution(),
         actions().selectWidth()
       ];
-      <action-dropdown [actions]="actionDropDownActions">
-        <ng-content></ng-content>
-      </action-dropdown>
+      <action-dropdown [actions]="actionDropDownActions"></action-dropdown>
     </div>
   `
 })
