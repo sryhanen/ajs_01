@@ -57,7 +57,7 @@ export class ServerEditorFakeImpl implements ServerEditorFake {
     return {
       text:this._text,
       style:{
-        lineNumberVisibility:true,
+        lineNumberVisibility:false,
         fontSize:12
       }
     };
