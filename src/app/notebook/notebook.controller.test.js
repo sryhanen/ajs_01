@@ -54,6 +54,7 @@ describe('Controller: NotebookCtrl', function() {
       location;
 
   const websocketMsgSrvMock = {
+    startExecution: function() {},
     getNote: function() {},
     listRevisionHistory: function() {},
     getInterpreterBindings: function() {},
@@ -70,7 +71,6 @@ describe('Controller: NotebookCtrl', function() {
     insertParagraph: function() {},
     getNoteByRevision: function() {},
     copyParagraph: function() {},
-    runParagraph: function() {},
     saveParagraph: function() {},
   };
 
@@ -101,7 +101,7 @@ describe('Controller: NotebookCtrl', function() {
     },
   };
 
-  const noteMock = {
+  let noteMock = {
     id: 1,
     name: 'my note',
     config: {},
@@ -154,6 +154,13 @@ describe('Controller: NotebookCtrl', function() {
     httpBackend = $httpBackend;
     location = $location;
     location.path('/test');
+    noteMock = {
+      id: 1,
+      name: 'my note',
+      config: {},
+      checkpoint: {},
+      paragraphs: [],
+    };
 
     $controller('NotebookCtrl', {
       $rootScope: rootscopeMock,
@@ -364,32 +371,32 @@ describe('Controller: NotebookCtrl', function() {
   it('should setup a note, but fail and return with falling back to /', function() {
     spyOn(websocketMsgSrvMock, 'copyParagraph');
     spyOn(websocketMsgSrvMock, 'getNote');
-    spyOn(websocketMsgSrvMock, 'runParagraph');
+    spyOn(websocketMsgSrvMock, 'startExecution');
     scope.$broadcast('setNoteContent');
     expect(websocketMsgSrvMock.copyParagraph.calls.count()).toEqual(0);
     expect(websocketMsgSrvMock.getNote.calls.count()).toEqual(0);
-    expect(websocketMsgSrvMock.runParagraph.calls.count()).toEqual(0);
+    expect(websocketMsgSrvMock.startExecution.calls.count()).toEqual(0);
     expect(location.path()).toEqual('/');
   });
 
   it('should setup a note for the first time, and then for the second time, creating the preload paragraph', function() {
     spyOn(websocketMsgSrvMock, 'copyParagraph');
     spyOn(websocketMsgSrvMock, 'getNote');
-    spyOn(websocketMsgSrvMock, 'runParagraph');
-    scope.note.paragraphs[0] = {title: 'test'};
-    scope.$broadcast('setNoteContent', noteMock);
+    spyOn(websocketMsgSrvMock, 'startExecution');
+    scope.note.paragraphs[0] = {title: 'test', editor:{text:''}};
+     scope.$broadcast('setNoteContent', noteMock);
     expect(websocketMsgSrvMock.copyParagraph.calls.count()).toEqual(1);
     expect(websocketMsgSrvMock.getNote.calls.count()).toEqual(1);
-    expect(websocketMsgSrvMock.runParagraph.calls.count()).toEqual(0);
+    expect(websocketMsgSrvMock.startExecution.calls.count()).toEqual(0);
     expect(location.path()).toEqual('/test');
     websocketMsgSrvMock.copyParagraph.calls.reset();
     websocketMsgSrvMock.getNote.calls.reset();
-    websocketMsgSrvMock.runParagraph.calls.reset();
-    scope.note.paragraphs[0] = {title: 'hideMeSparkPinger', text: '%spark //', id:'testID', config: {}};
+    websocketMsgSrvMock.startExecution.calls.reset();
+    scope.note.paragraphs[0] = {title: 'hideMeSparkPinger', editor: {text: '%spark //'}, id:'testID', config: {}};
     scope.$broadcast('setNoteContent', scope.note);
     expect(websocketMsgSrvMock.copyParagraph.calls.count()).toEqual(0);
     expect(websocketMsgSrvMock.getNote.calls.count()).toEqual(0);
-    expect(websocketMsgSrvMock.runParagraph.calls.count()).toEqual(1);
+    expect(websocketMsgSrvMock.startExecution.calls.count()).toEqual(1);
     expect(location.path()).toEqual('/test');
     scope.note.paragraphs = [];
     httpBackend.flush();
@@ -398,12 +405,12 @@ describe('Controller: NotebookCtrl', function() {
   it('should setup a note, find %spark.conf and skip preload part', function() {
     spyOn(websocketMsgSrvMock, 'copyParagraph');
     spyOn(websocketMsgSrvMock, 'getNote');
-    spyOn(websocketMsgSrvMock, 'runParagraph');
-    scope.note.paragraphs[0] = {title: 'test', text: '%spark.conf test-test-test'};
+    spyOn(websocketMsgSrvMock, 'startExecution');
+    scope.note.paragraphs[0] = {title: 'test', editor: {text: '%spark.conf test-test-test'}};
     scope.$broadcast('setNoteContent', scope.note);
     expect(websocketMsgSrvMock.copyParagraph.calls.count()).toEqual(0);
     expect(websocketMsgSrvMock.getNote.calls.count()).toEqual(0);
-    expect(websocketMsgSrvMock.runParagraph.calls.count()).toEqual(0);
+    expect(websocketMsgSrvMock.startExecution.calls.count()).toEqual(0);
     expect(location.path()).toEqual('/test');
     scope.note.paragraphs = [];
     httpBackend.flush();

@@ -19,9 +19,10 @@ import _ from 'lodash';
 import Paragraph from '../shared/interfaces/paragraph';
 
 const hiddenParagraph = {
-  'text': '%spark\n//',
-  'user': 'admin',
-  'progress': 0,
+  'editor':{
+    'text': '%spark\n//',
+  },
+  'id': 'paragraph_1234567890123_hiddenPing',
   'config': {
     'lineNumbers': false,
     'tableHide': true,
@@ -38,21 +39,10 @@ const hiddenParagraph = {
     'results': {},
     'enabled': true
   },
-  'settings': {
-    'params': {},
-    'forms': {}
+  'execution':{
+    'status': 'FINISHED',
   },
-  'results': {
-    'code': 'SUCCESS',
-    'msg': []
-  },
-  'apps': [],
-  'runtimeInfos': {},
-  'progressUpdateIntervalMs': 500,
   'jobName': 'paragraph_1234567890123_hiddenPing',
-  'id': 'paragraph_1234567890123_hiddenPing',
-  'status': 'FINISHED',
-  'focus': false,
   '$$hashKey': 'object:451'
 };
 
@@ -782,7 +772,7 @@ function NotebookCtrl($scope,
 
       _.forEach($scope.note.paragraphs, function(n, key) {
         const regExp = /^\s*%/g;
-        if (n.text && !regExp.exec(n.text)) {
+        if (n.editor.text && !regExp.exec(n.editor.text)) {
           $scope.$broadcast('saveInterpreterBindings', n.id);
         }
       });
@@ -1307,7 +1297,7 @@ function NotebookCtrl($scope,
         //the paragraph was not found in the place it should be. Creating it.
 
         const newHiddenParagraph = _.cloneDeep(hiddenParagraph);
-        websocketMsgSrv.copyParagraph(0, 'hideMeSparkPinger', newHiddenParagraph.text, newHiddenParagraph.config, {});
+        websocketMsgSrv.copyParagraph(0, 'hideMeSparkPinger', newHiddenParagraph.editor.text, newHiddenParagraph.config, {});
         websocketMsgSrv.getNote($routeParams.noteId);
       }else{
         websocketMsgSrv.startExecution($scope.note.paragraphs[0].id, $scope.note.id);
