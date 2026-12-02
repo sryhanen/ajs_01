@@ -182,22 +182,33 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
     const requestData = new WebSocketPayloadImpl(webSocketRequest.data());
     const paragraphId = requestData.stringProperty('paragraphId');
     const position = requestData.stringProperty('position');
-    const TARGET_INDEX_RESOLVERS: Record<string, (fromIndex: number, length: number) => number> = {
-      'top': () => 1,
-      'bottom': (_fromIndex, length) => length - 1,
-      'up': (fromIndex) => fromIndex - 1,
-      'down': (fromIndex) => fromIndex + 1,
-    };
-    const targetIndexResolver = TARGET_INDEX_RESOLVERS[position];
-    this._paragraphs.update((paragraphs) => {
-      const nextItems = this.moveItemById(
-        Array.from(paragraphs.values()),
-        (p) => p.id(),
-        paragraphId,
-        targetIndexResolver,
-      );
-      return nextItems ? new Map(nextItems.map((p) => [p.id(), p])) : paragraphs;
-    });
+    if(this.shouldMove(position, Array.from(this._paragraphs().values()), paragraphId)){
+      console.debug('is moving');
+      const TARGET_INDEX_RESOLVERS: Record<string, (fromIndex: number, length: number) => number> = {
+        'top': () => 1,
+        'bottom': (_fromIndex, length) => length - 1,
+        'up': (fromIndex) => fromIndex - 1,
+        'down': (fromIndex) => fromIndex + 1,
+      };
+      const targetIndexResolver = TARGET_INDEX_RESOLVERS[position];
+      this._paragraphs.update((paragraphs) => {
+        const movedParagraphs = this.moveItemById(
+          Array.from(paragraphs.values()),
+          (p) => p.id(),
+          paragraphId,
+          targetIndexResolver,
+        );
+        return new Map(movedParagraphs.map((p) => [p.id(), p]));
+      });
+    }
+  }
+
+  private shouldMove(position:string, paragraphs:Paragraph[], paragraphId:string):boolean{
+    const currentIndex = paragraphs.findIndex(p => p.id() === paragraphId);
+    return !(position === 'top' && currentIndex === 1) &&
+      !(position === 'up' && currentIndex === 1) &&
+      !(position === 'down' && currentIndex === paragraphs.length-1) &&
+      !(position === 'bottom' && currentIndex === paragraphs.length-1);
   }
 
   private moveItemById<T>(
@@ -205,9 +216,9 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
     getId: (item: T) => string,
     id: string,
     resolveTargetIndex: (fromIndex: number, length: number) => number,
-  ): T[] | null {
+  ): T[] {
     const fromIndex = items.findIndex((item) => getId(item) === id);
-    const toIndex = Math.max(1, Math.min(items.length - 1, resolveTargetIndex(fromIndex, items.length)));
+    const toIndex = Math.max(1, resolveTargetIndex(fromIndex, items.length));
     const copy = [...items];
     const [moved] = copy.splice(fromIndex, 1);
     copy.splice(toIndex, 0, moved);
