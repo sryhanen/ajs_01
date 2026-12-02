@@ -67,7 +67,6 @@ import {InsertParagraphView} from './insertParagraph/insertParagraphView';
 export class ParagraphCollectionView {
   paragraphs = input.required<Record<string, RenderNode>>();
   addParagraphCallback = input.required<(index:number) => void>();
-  moveParagraphCallback = input.required<(index:number, paragraphId:string) => void>();
   paragraphTuple:Signal<[string, RenderNode][]> = computed(() => {
     return Object.entries(this.paragraphs());
   });

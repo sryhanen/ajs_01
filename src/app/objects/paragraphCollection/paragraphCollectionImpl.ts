@@ -55,6 +55,8 @@ import {RegisteredComponents} from '../../ui/angular2+/componentRegistry/registe
 import {RenderNodeImpl} from '../rendering/renderNode/renderNodeImpl';
 import {Requestable} from '../channel/requestable';
 import {WebSocketPayload} from '../webSocket/webSocketPayload/webSocketPayload';
+import {WebSocketRequestImpl} from '../webSocket/request/webSocketRequestImpl';
+import {WebSocketRequest} from '../webSocket/request/webSocketRequest';
 
 export class ParagraphCollectionImpl implements ParagraphCollection {
   private readonly _requestable: Requestable;
@@ -62,6 +64,7 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
   private readonly _paragraphsInput: Signal<Record<string, RenderNode>>;
   private readonly _renderNode: Signal<RenderNode>;
   private readonly _responseEvents:Readonly<Record<string, (webSocketResponse:WebSocketResponse) => void>>;
+  private readonly _requestEvents:Readonly<Record<string, (webSocketRequest:WebSocketRequest) => void>>;
 
   constructor(requestable: Requestable, notebookState:WebSocketPayload) {
     this._requestable = requestable;
@@ -79,12 +82,16 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.PARAGRAPH_COLLECTION_VIEW, computed(() => ({
       paragraphs: this._paragraphsInput(),
       addParagraphCallback:(index:number) => this.insertParagraphRequest(index),
-      moveParagraphCallback:(index:number, paragraphId:string) => this.moveParagraph(index, paragraphId),
     }))));
     this._responseEvents = {
       'PARAGRAPH':(webSocketResponse) => this.handleParagraphResponse(webSocketResponse),
       'PARAGRAPH_ADDED': (webSocketResponse) => this.handleParagraphAddedResponse(webSocketResponse),
       'PARAGRAPH_REMOVED': (webSocketResponse) => this.handleParagraphRemovedResponse(webSocketResponse)
+    };
+
+    this._requestEvents = {
+      'EXECUTE_PARAGRAPH': (webSocketRequest) => this.executeParagraphRequest(webSocketRequest),
+      'MOVE_PARAGRAPH': (webSocketRequest) => this.moveParagraph(webSocketRequest)
     };
   }
 
@@ -93,9 +100,10 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
   }
 
   request(json: object): void {
-    const webSocketResponse = new WebSocketResponseImpl(new WebSocketPayloadImpl(json));
-    if(webSocketResponse.operation() === 'EXECUTE_PARAGRAPH') {
-      this.executeParagraphRequest(webSocketResponse);
+    const webSocketRequest = new WebSocketRequestImpl(new WebSocketPayloadImpl(json));
+    const eventName = webSocketRequest.operation();
+    if(eventName in this._requestEvents) {
+      this._requestEvents[eventName](webSocketRequest);
     }
     else{
       this._requestable.request(json);
@@ -124,8 +132,8 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
     paragraphs.set(paragraphMap);
   }
 
-  private executeParagraphRequest(webSocketResponse:WebSocketResponse):void {
-    const executableParagraphId = webSocketResponse.dataAsWebSocketPayload().stringProperty('paragraphId');
+  private executeParagraphRequest(webSocketRequest:WebSocketRequest):void {
+    const executableParagraphId = new WebSocketPayloadImpl(webSocketRequest.data()).stringProperty('paragraphId');
     this._requestable.request({
       op:'START_EXECUTION',
       data:{
@@ -170,21 +178,39 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
     });
   }
 
-  private moveParagraph(index:number, paragraphId:string) {
-    this._paragraphs.update(paragraphs => {
-      const paragraphArray = Array.from(paragraphs.values());
-      const originalIndex = paragraphArray.findIndex(p => p.id() === paragraphId);
-      const paragraphArrayCopy = [...paragraphArray];
-      const [movedParagraph] = paragraphArrayCopy.splice(originalIndex, 1);
-      paragraphArrayCopy.splice(index, 0, movedParagraph);
-      return new Map(paragraphArrayCopy.map(p => [p.id(), p]));
+  private moveParagraph(webSocketRequest:WebSocketRequest):void {
+    const requestData = new WebSocketPayloadImpl(webSocketRequest.data());
+    const paragraphId = requestData.stringProperty('paragraphId');
+    const position = requestData.stringProperty('position');
+    const TARGET_INDEX_RESOLVERS: Record<string, (fromIndex: number, length: number) => number> = {
+      'top': () => 1,
+      'bottom': (_fromIndex, length) => length - 1,
+      'up': (fromIndex) => fromIndex - 1,
+      'down': (fromIndex) => fromIndex + 1,
+    };
+    const targetIndexResolver = TARGET_INDEX_RESOLVERS[position];
+    this._paragraphs.update((paragraphs) => {
+      const nextItems = this.moveItemById(
+        Array.from(paragraphs.values()),
+        (p) => p.id(),
+        paragraphId,
+        targetIndexResolver,
+      );
+      return nextItems ? new Map(nextItems.map((p) => [p.id(), p])) : paragraphs;
     });
-    this._requestable.request({
-      op: 'MOVE_PARAGRAPH',
-      data: {
-        id: paragraphId,
-        index: index
-      }
-    });
+  }
+
+  private moveItemById<T>(
+    items: readonly T[],
+    getId: (item: T) => string,
+    id: string,
+    resolveTargetIndex: (fromIndex: number, length: number) => number,
+  ): T[] | null {
+    const fromIndex = items.findIndex((item) => getId(item) === id);
+    const toIndex = Math.max(1, Math.min(items.length - 1, resolveTargetIndex(fromIndex, items.length)));
+    const copy = [...items];
+    const [moved] = copy.splice(fromIndex, 1);
+    copy.splice(toIndex, 0, moved);
+    return copy;
   }
 }
