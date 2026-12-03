@@ -59,21 +59,22 @@ dayjs.extend(relativeTime);
 dayjs.extend(duration);
 
 export class ExecutionImpl implements Execution {
-  private readonly _executionStatusView:RenderNode;
+  private readonly _executionState:WritableSignal<WebSocketPayload>;
+  private readonly _executionStatus:Signal<string>;
   private readonly _executionIsOngoing:Signal<boolean>;
-  private readonly _timeInfoText:WritableSignal<string>;
-  private readonly _executionStatus:WritableSignal<string>;
+  private readonly _statusText:Signal<string>;
   private readonly _editor:Editor;
+  private readonly _executionStatusView:RenderNode;
 
   constructor(paragraphState:WebSocketPayload, editor:Editor) {
+    this._executionState = signal(paragraphState.objectPropertyAsPayload('execution'));
+    this._executionStatus = computed(() => this._executionState().stringProperty('status'));
+    this._executionIsOngoing = computed(() =>  this._executionStatus() === 'RUNNING' || this._executionStatus() === 'PENDING');
+    this._statusText = computed(() => this.statusText());
     this._editor = editor;
-    const executionState = paragraphState.objectPropertyAsPayload('execution');
-    this._executionStatus = signal(executionState.stringProperty('status'));
-    this._executionIsOngoing = computed(() => this.executionIsOnGoing(this._executionStatus()));
-    this._timeInfoText = signal(this.initializedTimeInfoText(executionState));
     this._executionStatusView = new RenderNodeImpl(RegisteredComponents.EXECUTION_STATUS_VIEW, computed(() => ({
       executionIsOngoing:this._executionIsOngoing(),
-      timeInfoText:this._timeInfoText(),
+      timeInfoText:this._statusText(),
     })));
   }
 
@@ -88,23 +89,9 @@ export class ExecutionImpl implements Execution {
   response(json: object): void {
     const webSocketResponse = new WebSocketResponseImpl(new WebSocketPayloadImpl(json));
     if(webSocketResponse.operation() === 'EXECUTION_STATUS'){
-      const status = webSocketResponse.dataAsWebSocketPayload().stringProperty('status');
-      this._executionStatus.set(status);
+      this._executionState.set(webSocketResponse.dataAsWebSocketPayload());
       this._editor.configureReadonly(this._executionIsOngoing());
-      const startDate = webSocketResponse.dataAsWebSocketPayload().stringProperty('dateStarted');
-      if(this._executionIsOngoing()){
-        this._timeInfoText.set(this.calculateElapsedTime(startDate));
-      }
-      else{
-        const endDate = webSocketResponse.dataAsWebSocketPayload().stringProperty('dateFinished');
-        const user = webSocketResponse.dataAsWebSocketPayload().stringProperty('user');
-        this._timeInfoText.set(this.calculateExecutionTime(startDate, endDate, user));
-      }
     }
-  }
-
-  private executionIsOnGoing(status:string): boolean {
-    return status === 'RUNNING' || status === 'PENDING';
   }
 
   private calculateElapsedTime(startDate:string):string{
@@ -118,18 +105,17 @@ export class ExecutionImpl implements Execution {
     return `Took ${duration}. Last updated by ${user} at ${formattedEndDate}`;
   }
 
-  private initializedTimeInfoText(executionState:WebSocketPayload):string{
+  private statusText():string{
     let timeInfoText:string;
-    const startDate = executionState.stringProperty('dateStarted');
-    const status = executionState.stringProperty('status');
-    if(status === 'RUNNING' || status === 'PENDING') {
+    const startDate = this._executionState().stringProperty('dateStarted');
+    if(this._executionIsOngoing()) {
       timeInfoText = this.calculateElapsedTime(startDate);
     }
     else{
-      const endDate = executionState.stringProperty('dateFinished');
-      const user = executionState.stringProperty('user');
+      const endDate = this._executionState().stringProperty('dateFinished');
+      const user = this._executionState().stringProperty('user');
       timeInfoText = this.calculateExecutionTime(startDate, endDate, user);
     }
-    return timeInfoText;
+    return `${this._executionStatus()} - ${timeInfoText}`;
   }
 }
