@@ -49,16 +49,17 @@ import {Component, input} from '@angular/core';
   selector: 'execution-status',
   template: `
     <div class="d-flex align-items-center">
-      @if (executionIsOngoing()) {
+      @if (showLoader()) {
         <div class="spinner-grow spinner-grow-sm status-running me-3" role="status">
           <span class="visually-hidden">Loading...</span>
         </div>
       }
-      <span>{{timeInfoText()}}</span>
+      <span>{{ statusText() }} - {{ timeInfoText() }}</span>
     </div>
   `
 })
 export class ExecutionStatusView {
-  executionIsOngoing = input.required<boolean>();
+  showLoader = input.required<boolean>();
   timeInfoText = input.required<string>();
+  statusText = input.required<string>();
 }

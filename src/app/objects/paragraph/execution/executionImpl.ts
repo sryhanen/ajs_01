@@ -62,7 +62,7 @@ export class ExecutionImpl implements Execution {
   private readonly _executionState:WritableSignal<WebSocketPayload>;
   private readonly _executionStatus:Signal<string>;
   private readonly _executionIsOngoing:Signal<boolean>;
-  private readonly _statusText:Signal<string>;
+  private readonly _timeInfoText:Signal<string>;
   private readonly _editor:Editor;
   private readonly _executionStatusView:RenderNode;
 
@@ -70,11 +70,12 @@ export class ExecutionImpl implements Execution {
     this._executionState = signal(paragraphState.objectPropertyAsPayload('execution'));
     this._executionStatus = computed(() => this._executionState().stringProperty('status'));
     this._executionIsOngoing = computed(() =>  this._executionStatus() === 'RUNNING' || this._executionStatus() === 'PENDING');
-    this._statusText = computed(() => this.statusText());
+    this._timeInfoText = computed(() => this.timeInfoText());
     this._editor = editor;
     this._executionStatusView = new RenderNodeImpl(RegisteredComponents.EXECUTION_STATUS_VIEW, computed(() => ({
-      executionIsOngoing:this._executionIsOngoing(),
-      timeInfoText:this._statusText(),
+      showLoader:this._executionIsOngoing(),
+      timeInfoText:this._timeInfoText(),
+      statusText:this._executionStatus(),
     })));
   }
 
@@ -95,17 +96,17 @@ export class ExecutionImpl implements Execution {
   }
 
   private calculateElapsedTime(startDate:string):string{
-    return `Started ${dayjs(startDate).fromNow()}`;
+    return `Started ${dayjs(startDate).toNow()}`;
   }
 
   private calculateExecutionTime(startDate:string, endDate:string, user:string):string{
-    const diffMs = dayjs(endDate).diff(dayjs(startDate));
+    const diffMs = dayjs(endDate).diff(startDate);
     const duration = dayjs.duration(diffMs).humanize();
     const formattedEndDate = dayjs(endDate).format('MMMM DD YYYY, h:mm:ss A');
     return `Took ${duration}. Last updated by ${user} at ${formattedEndDate}`;
   }
 
-  private statusText():string{
+  private timeInfoText():string{
     let timeInfoText:string;
     const startDate = this._executionState().stringProperty('dateStarted');
     if(this._executionIsOngoing()) {
@@ -116,6 +117,6 @@ export class ExecutionImpl implements Execution {
       const user = this._executionState().stringProperty('user');
       timeInfoText = this.calculateExecutionTime(startDate, endDate, user);
     }
-    return `${this._executionStatus()} - ${timeInfoText}`;
+    return timeInfoText;
   }
 }
