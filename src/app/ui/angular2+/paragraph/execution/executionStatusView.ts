@@ -54,12 +54,11 @@ import {Component, input} from '@angular/core';
           <span class="visually-hidden">Loading...</span>
         </div>
       }
-      <span>{{ executionStatus() }} — {{ timeInfoText() }}</span>
+      <span>{{timeInfoText()}}</span>
     </div>
   `
 })
 export class ExecutionStatusView {
   executionIsOngoing = input.required<boolean>();
   timeInfoText = input.required<string>();
-  executionStatus = input.required<string>();
 }

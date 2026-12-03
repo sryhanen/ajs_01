@@ -56,9 +56,11 @@ import {Editor} from '../editor/editor';
 import {ExecutionImpl} from '../execution/executionImpl';
 import {WebSocketPayload} from '../../webSocket/webSocketPayload/webSocketPayload';
 import {Requestable} from '../../channel/requestable';
+import {ExecutorImpl} from '../execution/executor/executorImpl';
+import {Executor} from '../execution/executor/executor';
 
 export class ActionsImpl implements Actions {
-  private readonly _executor:Signal<RenderNode>;
+  private readonly _requestable:Requestable;
   private readonly _executionStatus:RenderNode;
   private readonly _clearOutput: RenderNode;
   private readonly _copyParagraph:RenderNode;
@@ -68,7 +70,7 @@ export class ActionsImpl implements Actions {
   private readonly _moveParagraph:RenderNode;
   private readonly _selectWidth:RenderNode;
   private readonly _execution:Execution;
-  private readonly _requestable:Requestable;
+  private readonly _executor:Executor;
 
   constructor(
     editor:Editor,
@@ -76,11 +78,13 @@ export class ActionsImpl implements Actions {
     paragraph:Paragraph,
     width:Width,
     paragraphState:WebSocketPayload,
-    execution:Execution = new ExecutionImpl(this, paragraphState, editor),
+    execution:Execution = new ExecutionImpl(paragraphState, editor),
+    executor:Executor = new ExecutorImpl(this, execution),
   ) {
     this._requestable = paragraph;
     this._execution = execution;
-    this._executor = this._execution.executor();
+    this._executor = executor;
+    this._executor = executor;
     this._executionStatus = this._execution.executionStatus();
     this._clearOutput = new RenderNodeImpl(RegisteredComponents.CLEAR_OUTPUT_VIEW, computed(() => ({
       clearOutputCallback:() => output.clear(),
@@ -103,7 +107,7 @@ export class ActionsImpl implements Actions {
       }),
       disable:this._execution.executionIsOngoing()()
     })));
-    this._toggleParagraphExecution = this._execution.toggler();
+    this._toggleParagraphExecution = this._executor.toggler();
     this._selectWidth = width.selector();
     this._moveParagraph = new RenderNodeImpl(RegisteredComponents.MOVE_PARAGRAPH_VIEW, computed(() => ({
       moveParagraphCallback: (position:string) => this._requestable.request({
@@ -124,7 +128,7 @@ export class ActionsImpl implements Actions {
   }
 
   executor(): Signal<RenderNode> {
-    return this._executor;
+    return this._executor.executor();
   }
 
   executionStatus(): RenderNode {

@@ -48,7 +48,6 @@ import {computed, signal, Signal, WritableSignal} from '@angular/core';
 import {RenderNode} from '../../rendering/renderNode/renderNode';
 import {RegisteredComponents} from '../../../ui/angular2+/componentRegistry/registeredComponents';
 import {RenderNodeImpl} from '../../rendering/renderNode/renderNodeImpl';
-import {Requestable} from '../../channel/requestable';
 import {WebSocketPayload} from '../../webSocket/webSocketPayload/webSocketPayload';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -60,46 +59,21 @@ dayjs.extend(relativeTime);
 dayjs.extend(duration);
 
 export class ExecutionImpl implements Execution {
-  private readonly _requestable: Requestable;
-  private readonly _startExecutionView:RenderNode;
-  private readonly _cancelExecutionView:RenderNode;
-  private readonly _executorView:Signal<RenderNode>;
   private readonly _executionStatusView:RenderNode;
   private readonly _executionIsOngoing:Signal<boolean>;
   private readonly _timeInfoText:WritableSignal<string>;
   private readonly _executionStatus:WritableSignal<string>;
-  private readonly _toggler:RenderNode;
-  private readonly _executionIsEnabled:WritableSignal<boolean>;
   private readonly _editor:Editor;
 
-  constructor(requestable: Requestable, paragraphState:WebSocketPayload, editor:Editor) {
-    this._requestable = requestable;
+  constructor(paragraphState:WebSocketPayload, editor:Editor) {
     this._editor = editor;
-    this._executionIsEnabled = signal(true);
-    this._startExecutionView = new RenderNodeImpl(RegisteredComponents.START_EXECUTION_VIEW,
-      computed(() => ({
-        startExecutionCallback:() => this.startExecution(),
-        disable:!this._executionIsEnabled()
-      })));
-    this._cancelExecutionView = new RenderNodeImpl(RegisteredComponents.CANCEL_EXECUTION_VIEW,
-      computed(() => ({
-        cancelExecutionCallback:() => this.cancelExecution()
-      })));
     const executionState = paragraphState.objectPropertyAsPayload('execution');
-    const status = executionState.stringProperty('status');
-    this._executionStatus = signal(status);
+    this._executionStatus = signal(executionState.stringProperty('status'));
     this._executionIsOngoing = computed(() => this.executionIsOnGoing(this._executionStatus()));
-    this._executorView = computed(() => this._executionIsOngoing() ? this._cancelExecutionView : this._startExecutionView);
-    this._timeInfoText = signal(this.initializedTimeInfoText(executionState, status));
+    this._timeInfoText = signal(this.initializedTimeInfoText(executionState));
     this._executionStatusView = new RenderNodeImpl(RegisteredComponents.EXECUTION_STATUS_VIEW, computed(() => ({
       executionIsOngoing:this._executionIsOngoing(),
       timeInfoText:this._timeInfoText(),
-      executionStatus: this._executionStatus(),
-    })));
-    this._toggler = new RenderNodeImpl(RegisteredComponents.TOGGLER_VIEW, computed(() => ({
-      isDisabled: !this._executionIsEnabled(),
-      enableCallback: () => this.enableExecution(),
-      disableCallback: () => this.disableExecution()
     })));
   }
 
@@ -107,16 +81,8 @@ export class ExecutionImpl implements Execution {
     return this._executionStatusView;
   }
 
-  executor(): Signal<RenderNode> {
-    return this._executorView;
-  }
-
   executionIsOngoing(): Signal<boolean> {
     return this._executionIsOngoing;
-  }
-
-  toggler(): RenderNode {
-    return this._toggler;
   }
 
   response(json: object): void {
@@ -135,27 +101,10 @@ export class ExecutionImpl implements Execution {
         this._timeInfoText.set(this.calculateExecutionTime(startDate, endDate, user));
       }
     }
-    else if(webSocketResponse.operation() === 'EXECUTION_CONFIG'){
-      this._executionIsEnabled.set(webSocketResponse.dataAsWebSocketPayload().booleanProperty('enabled'));
-    }
   }
 
   private executionIsOnGoing(status:string): boolean {
     return status === 'RUNNING' || status === 'PENDING';
-  }
-
-  private startExecution():void {
-    this._requestable.request({
-      op:'START_EXECUTION',
-      data:{}
-    });
-  }
-
-  private cancelExecution():void {
-    this._requestable.request({
-      op:'CANCEL_EXECUTION',
-      data:{}
-    });
   }
 
   private calculateElapsedTime(startDate:string):string{
@@ -169,9 +118,10 @@ export class ExecutionImpl implements Execution {
     return `Took ${duration}. Last updated by ${user} at ${formattedEndDate}`;
   }
 
-  private initializedTimeInfoText(executionState:WebSocketPayload, status:string):string{
+  private initializedTimeInfoText(executionState:WebSocketPayload):string{
     let timeInfoText:string;
     const startDate = executionState.stringProperty('dateStarted');
+    const status = executionState.stringProperty('status');
     if(status === 'RUNNING' || status === 'PENDING') {
       timeInfoText = this.calculateElapsedTime(startDate);
     }
@@ -181,25 +131,5 @@ export class ExecutionImpl implements Execution {
       timeInfoText = this.calculateExecutionTime(startDate, endDate, user);
     }
     return timeInfoText;
-  }
-
-  private enableExecution():void{
-    this._requestable.request({
-      op:'EXECUTION_CONFIG',
-      data:{
-        enabled:true
-      }
-    });
-    this._executionIsEnabled.set(true);
-  }
-
-  private disableExecution():void{
-    this._requestable.request({
-      op:'EXECUTION_CONFIG',
-      data:{
-        enabled:false
-      }
-    });
-    this._executionIsEnabled.set(false);
   }
 }
