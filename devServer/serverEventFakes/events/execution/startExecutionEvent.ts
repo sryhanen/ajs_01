@@ -74,15 +74,16 @@ import {
 import {
   ServerExecutionFakeWithDateFinished
 } from '../../../../src/test/fakes/server/execution/withDateFinished/serverExecutionFakeWithDateFinished';
+import {NoteService} from '../../../services/noteService/noteService';
 
 export class StartExecutionEvent implements ServerEventFake{
   private readonly _webSocket: WebSocket;
-  private readonly _noteService: NoteServiceImpl;
+  private readonly _noteService: NoteService;
   private readonly _eventId:string;
   private readonly _dataTablesDataFactory: DataTablesDataFactory;
   private readonly _fakeOutputPayloadFactory: OutputPayloadFakeFactory;
 
-  constructor(webSocket: WebSocket, noteService: NoteServiceImpl) {
+  constructor(webSocket: WebSocket, noteService: NoteService) {
     this._webSocket = webSocket;
     this._noteService = noteService;
     this._eventId = 'START_EXECUTION';
