@@ -48,4 +48,5 @@ export type ServerExecutionState = {
   user:string,
   dateStarted:string,
   dateFinished:string,
+  enabled:boolean,
 };

@@ -52,6 +52,7 @@ import {Requestable} from '../../../channel/requestable';
 import {Executor} from './executor';
 import {WebSocketResponseImpl} from '../../../webSocket/response/webSocketResponseImpl';
 import {WebSocketPayloadImpl} from '../../../webSocket/webSocketPayload/webSocketPayloadImpl';
+import {WebSocketPayload} from '../../../webSocket/webSocketPayload/webSocketPayload';
 
 export class ExecutorImpl implements Executor {
   private readonly _requestable:Requestable;
@@ -59,9 +60,10 @@ export class ExecutorImpl implements Executor {
   private readonly _executor:Signal<RenderNode>;
   private readonly _toggler:RenderNode;
 
-  constructor(requestable:Requestable, execution: Execution) {
+  constructor(requestable:Requestable, paragraphState:WebSocketPayload, execution: Execution) {
     this._requestable = requestable;
-    this._executionIsEnabled = signal(true);
+    const executionIsEnabled = paragraphState.objectPropertyAsPayload('execution').booleanProperty('enabled');
+    this._executionIsEnabled = signal(executionIsEnabled);
     const startExecutionView = new RenderNodeImpl(RegisteredComponents.START_EXECUTION_VIEW,
       computed(() => ({
         startExecutionCallback:() => this.startExecution(),
@@ -86,7 +88,6 @@ export class ExecutorImpl implements Executor {
   executor(): Signal<RenderNode> {
     return this._executor;
   }
-
 
   response(json: object): void {
     const webSocketResponse = new WebSocketResponseImpl(new WebSocketPayloadImpl(json));

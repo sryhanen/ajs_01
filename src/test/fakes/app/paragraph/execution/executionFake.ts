@@ -51,14 +51,11 @@ import {RenderNodeFake} from '../../renderNode/renderNodeFake';
 export class ExecutionFake implements Execution {
   private readonly _executionIsOngoing:Signal<boolean>;
   private readonly _executionStatus:RenderNode;
-  private readonly _executor:Signal<RenderNode>;
 
-  constructor() {
-    this._executionIsOngoing = signal(false);
+  constructor(executionIsOngoing:boolean = false) {
+    this._executionIsOngoing = signal(executionIsOngoing);
     this._executionStatus = new RenderNodeFake();
-    this._executor = signal(new RenderNodeFake());
   }
-
 
   executionIsOngoing(): Signal<boolean> {
     return this._executionIsOngoing;
@@ -66,14 +63,6 @@ export class ExecutionFake implements Execution {
 
   executionStatus(): RenderNode {
     return this._executionStatus;
-  }
-
-  executor(): Signal<RenderNode> {
-    return this._executor;
-  }
-
-  toggler(): RenderNode {
-    return new RenderNodeFake();
   }
   response(json: object): void {}
 }

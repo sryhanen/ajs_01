@@ -52,11 +52,13 @@ export class ServerExecutionFakeImpl implements ServerExecutionFake{
     const dateNow = new DateFakeImpl(Date.now()).toString();
     const status = 'READY';
     const user = 'anonymous';
+    const enabled = true;
     return {
       status:status,
       user:user,
       dateStarted:dateNow,
-      dateFinished:dateNow
+      dateFinished:dateNow,
+      enabled:enabled
     };
   }
 }

@@ -79,7 +79,7 @@ export class ActionsImpl implements Actions {
     width:Width,
     paragraphState:WebSocketPayload,
     execution:Execution = new ExecutionImpl(paragraphState, editor),
-    executor:Executor = new ExecutorImpl(this, execution),
+    executor:Executor = new ExecutorImpl(this, paragraphState, execution),
   ) {
     this._requestable = paragraph;
     this._execution = execution;
