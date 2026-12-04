@@ -60,21 +60,42 @@ describe('ParagraphCollection unit test', () => {
   let requestable: Requestable;
   let paragraphCollection: ParagraphCollection;
 
-
-  it('Should print RenderNode', () => {
+  it('Should have RenderNode', () => {
     requestable = new FakeChannel();
     const notebookState = new ServerNotebookFakeImpl().notebookState();
     paragraphCollection = new ParagraphCollectionImpl(requestable, new WebSocketPayloadImpl(notebookState));
     const renderNode:RenderNode = paragraphCollection.print()();
-    expect(renderNode.isStub()).toBe(false);
+    expect(renderNode.inputs()()['paragraphs']).toBeDefined();
+    expect(renderNode.inputs()()['addParagraphCallback']).toBeDefined();
   });
 
-  it('Should print paragraphs', () => {
+  it('Should have initial paragraphs without the first paragraph', () => {
+    requestable = new FakeChannel();
+    const paragraphs = [
+      new ServerParagraphFakeImpl().paragraphState(),
+      new ServerParagraphFakeImpl().paragraphState(),
+      new ServerParagraphFakeImpl().paragraphState(),
+    ];
+    const notebookState = new ServerNotebookFakeWithParagraphs(new ServerNotebookFakeImpl(), paragraphs).notebookState();
+    paragraphCollection = new ParagraphCollectionImpl(requestable, new WebSocketPayloadImpl(notebookState));
+    const renderNode:RenderNode = paragraphCollection.print()();
+    const expectedLength = paragraphs.length - 1;
+    expect(renderNode.inputs()()['paragraphs']).toHaveLength(expectedLength);
+  });
+
+  it('addParagraphCallback should create request', () => {
     requestable = new FakeChannel();
     const notebookState = new ServerNotebookFakeImpl().notebookState();
     paragraphCollection = new ParagraphCollectionImpl(requestable, new WebSocketPayloadImpl(notebookState));
-    const paragraphs= paragraphCollection.print()().inputs()()['paragraphs'];
-    expect(paragraphs).toBeDefined();
+    const renderNode = paragraphCollection.print()();
+    const index = 15;
+    const requestSpy = vi.spyOn(requestable, 'request');
+    (renderNode.inputs()()['addParagraphCallback'] as (index:number) => void)(index);
+    const expectedRequest = {
+      op: 'INSERT_PARAGRAPH',
+      data: {index: index}
+    };
+    expect(requestSpy).toHaveBeenCalledExactlyOnceWith(expectedRequest);
   });
 
   it('Should request channel', () => {
@@ -219,5 +240,234 @@ describe('ParagraphCollection unit test', () => {
       }
     };
     expect(() => paragraphCollection.response(paragraphRemovedResponse)).toThrow();
+  });
+
+  describe('Moving paragraphs ', () => {
+    const paragraphId1 = 'para1';
+    const paragraphId2 = 'para2';
+    const paragraphId3 = 'para3';
+
+    beforeEach(() => {
+      requestable = new FakeChannel();
+      const sparkParagraph = new ServerParagraphFakeImpl().paragraphState();
+      const fakeParagraph1 = new ServerParagraphFakeImpl(new IdFakeImpl(paragraphId1)).paragraphState();
+      const fakeParagraph2 = new ServerParagraphFakeImpl(new IdFakeImpl(paragraphId2)).paragraphState();
+      const fakeParagraph3 = new ServerParagraphFakeImpl(new IdFakeImpl(paragraphId3)).paragraphState();
+      const paragraphs = [
+        sparkParagraph,
+        fakeParagraph1,
+        fakeParagraph2,
+        fakeParagraph3
+      ];
+      const notebookState = new ServerNotebookFakeWithParagraphs(new ServerNotebookFakeImpl(), paragraphs).notebookState();
+      paragraphCollection = new ParagraphCollectionImpl(requestable, new WebSocketPayloadImpl(notebookState));
+    });
+
+    it('Should have initial order', () => {
+      const paragraphs = paragraphCollection.print()().inputs()()['paragraphs'] as {id:string, renderNode:RenderNode}[];
+      expect(paragraphs.findIndex(p => p.id === paragraphId1)).toEqual(0);
+      expect(paragraphs.findIndex(p => p.id === paragraphId2)).toEqual(1);
+      expect(paragraphs.findIndex(p => p.id === paragraphId3)).toEqual(2);
+    });
+
+    it('Should move paragraph to top', () => {
+      const moveParagraphRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:'top',
+          paragraphId:paragraphId3
+        }
+      };
+      paragraphCollection.request(moveParagraphRequest);
+      const paragraphs = paragraphCollection.print()().inputs()()['paragraphs'] as {id:string, renderNode:RenderNode}[];
+      expect(paragraphs.findIndex(p => p.id === paragraphId3)).toEqual(0);
+      expect(paragraphs.findIndex(p => p.id === paragraphId1)).toEqual(1);
+      expect(paragraphs.findIndex(p => p.id === paragraphId2)).toEqual(2);
+    });
+
+    it('Should move paragraph up', () => {
+      const moveParagraphRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:'up',
+          paragraphId:paragraphId3
+        }
+      };
+      paragraphCollection.request(moveParagraphRequest);
+      const paragraphs = paragraphCollection.print()().inputs()()['paragraphs'] as {id:string, renderNode:RenderNode}[];
+      expect(paragraphs.findIndex(p => p.id === paragraphId3)).toEqual(1);
+      expect(paragraphs.findIndex(p => p.id === paragraphId1)).toEqual(0);
+      expect(paragraphs.findIndex(p => p.id === paragraphId2)).toEqual(2);
+    });
+
+    it('Should not move paragraph down', () => {
+      const moveParagraphRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:'down',
+          paragraphId:paragraphId3
+        }
+      };
+      paragraphCollection.request(moveParagraphRequest);
+      const paragraphs = paragraphCollection.print()().inputs()()['paragraphs'] as {id:string, renderNode:RenderNode}[];
+      expect(paragraphs.findIndex(p => p.id === paragraphId3)).toEqual(2);
+      expect(paragraphs.findIndex(p => p.id === paragraphId1)).toEqual(0);
+      expect(paragraphs.findIndex(p => p.id === paragraphId2)).toEqual(1);
+    });
+
+    it('Should not move paragraph bottom', () => {
+      const moveParagraphRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:'bottom',
+          paragraphId:paragraphId3
+        }
+      };
+      paragraphCollection.request(moveParagraphRequest);
+      const paragraphs = paragraphCollection.print()().inputs()()['paragraphs'] as {id:string, renderNode:RenderNode}[];
+      expect(paragraphs.findIndex(p => p.id === paragraphId3)).toEqual(2);
+      expect(paragraphs.findIndex(p => p.id === paragraphId1)).toEqual(0);
+      expect(paragraphs.findIndex(p => p.id === paragraphId2)).toEqual(1);
+    });
+
+    it('Should move paragraph down', () => {
+      const moveParagraphRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:'down',
+          paragraphId:paragraphId1
+        }
+      };
+      paragraphCollection.request(moveParagraphRequest);
+      const paragraphs = paragraphCollection.print()().inputs()()['paragraphs'] as {id:string, renderNode:RenderNode}[];
+      expect(paragraphs.findIndex(p => p.id === paragraphId1)).toEqual(1);
+      expect(paragraphs.findIndex(p => p.id === paragraphId2)).toEqual(0);
+      expect(paragraphs.findIndex(p => p.id === paragraphId3)).toEqual(2);
+    });
+
+    it('Should move paragraph bottom', () => {
+      const moveParagraphRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:'bottom',
+          paragraphId:paragraphId1
+        }
+      };
+      paragraphCollection.request(moveParagraphRequest);
+      const paragraphs = paragraphCollection.print()().inputs()()['paragraphs'] as {id:string, renderNode:RenderNode}[];
+      expect(paragraphs.findIndex(p => p.id === paragraphId1)).toEqual(2);
+      expect(paragraphs.findIndex(p => p.id === paragraphId2)).toEqual(0);
+      expect(paragraphs.findIndex(p => p.id === paragraphId3)).toEqual(1);
+    });
+
+    it('Should not move paragraph top', () => {
+      const moveParagraphRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:'top',
+          paragraphId:paragraphId1
+        }
+      };
+      paragraphCollection.request(moveParagraphRequest);
+      const paragraphs = paragraphCollection.print()().inputs()()['paragraphs'] as {id:string, renderNode:RenderNode}[];
+      expect(paragraphs.findIndex(p => p.id === paragraphId1)).toEqual(0);
+      expect(paragraphs.findIndex(p => p.id === paragraphId2)).toEqual(1);
+      expect(paragraphs.findIndex(p => p.id === paragraphId3)).toEqual(2);
+    });
+
+    it('Should not move paragraph up', () => {
+      const moveParagraphRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:'up',
+          paragraphId:paragraphId1
+        }
+      };
+      paragraphCollection.request(moveParagraphRequest);
+      const paragraphs = paragraphCollection.print()().inputs()()['paragraphs'] as {id:string, renderNode:RenderNode}[];
+      expect(paragraphs.findIndex(p => p.id === paragraphId1)).toEqual(0);
+      expect(paragraphs.findIndex(p => p.id === paragraphId2)).toEqual(1);
+      expect(paragraphs.findIndex(p => p.id === paragraphId3)).toEqual(2);
+    });
+
+    it('Should send request on moving paragraph to bottom', () => {
+      const moveParagraphRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:'bottom',
+          paragraphId:paragraphId1
+        }
+      };
+      const requestSpy = vi.spyOn(requestable, 'request');
+      paragraphCollection.request(moveParagraphRequest);
+      const expectedRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          paragraphId: paragraphId1,
+          index: 3
+        }
+      };
+      expect(requestSpy).toHaveBeenCalledExactlyOnceWith(expectedRequest);
+    });
+
+    it('Should send request on moving paragraph down', () => {
+      const moveParagraphRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:'down',
+          paragraphId:paragraphId1
+        }
+      };
+      const requestSpy = vi.spyOn(requestable, 'request');
+      paragraphCollection.request(moveParagraphRequest);
+      const expectedRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          paragraphId: paragraphId1,
+          index: 2
+        }
+      };
+      expect(requestSpy).toHaveBeenCalledExactlyOnceWith(expectedRequest);
+    });
+
+    it('Should send request on moving paragraph top', () => {
+      const moveParagraphRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:'top',
+          paragraphId:paragraphId3
+        }
+      };
+      const requestSpy = vi.spyOn(requestable, 'request');
+      paragraphCollection.request(moveParagraphRequest);
+      const expectedRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          paragraphId: paragraphId3,
+          index: 1
+        }
+      };
+      expect(requestSpy).toHaveBeenCalledExactlyOnceWith(expectedRequest);
+    });
+
+    it('Should send request on moving paragraph up', () => {
+      const moveParagraphRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          position:'up',
+          paragraphId:paragraphId3
+        }
+      };
+      const requestSpy = vi.spyOn(requestable, 'request');
+      paragraphCollection.request(moveParagraphRequest);
+      const expectedRequest = {
+        op:'MOVE_PARAGRAPH',
+        data:{
+          paragraphId: paragraphId3,
+          index: 2
+        }
+      };
+      expect(requestSpy).toHaveBeenCalledExactlyOnceWith(expectedRequest);
+    });
   });
 });
