@@ -55,19 +55,16 @@ import {InsertParagraphView} from './insertParagraph/insertParagraphView';
     InsertParagraphView,
   ],
   template: `
-    @let paragraphsSize = paragraphTuple().length;
-    @for(paragraph of paragraphTuple(); track paragraph[0]){
+    @let paragraphsSize = paragraphs().length;
+    @for(paragraph of paragraphs(); track paragraph.id){
       @let index = $index+1;
       <insert-paragraph [addParagraphCallback]="addParagraphCallback()" [index]="index"></insert-paragraph>
-      <render-node-host [renderNode]="paragraph[1]"></render-node-host>
+      <render-node-host [renderNode]="paragraph.renderNode"></render-node-host>
     }
     <insert-paragraph [addParagraphCallback]="addParagraphCallback()" [index]="paragraphsSize+1"></insert-paragraph>
   `
 })
 export class ParagraphCollectionView {
-  paragraphs = input.required<Record<string, RenderNode>>();
+  paragraphs = input.required<{id:string, renderNode:RenderNode}[]>();
   addParagraphCallback = input.required<(index:number) => void>();
-  paragraphTuple:Signal<[string, RenderNode][]> = computed(() => {
-    return Object.entries(this.paragraphs());
-  });
 }

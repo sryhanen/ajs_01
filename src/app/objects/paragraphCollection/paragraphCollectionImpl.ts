@@ -61,7 +61,7 @@ import {WebSocketRequest} from '../webSocket/request/webSocketRequest';
 export class ParagraphCollectionImpl implements ParagraphCollection {
   private readonly _requestable: Requestable;
   private readonly _paragraphs: WritableSignal<Map<string, Paragraph>>;
-  private readonly _paragraphsInput: Signal<Record<string, RenderNode>>;
+  private readonly _paragraphsWithoutSparkParagraph: Signal<{id:string, renderNode:RenderNode}[]>;
   private readonly _renderNode: Signal<RenderNode>;
   private readonly _responseEvents:Readonly<Record<string, (webSocketResponse:WebSocketResponse) => void>>;
   private readonly _requestEvents:Readonly<Record<string, (webSocketRequest:WebSocketRequest) => void>>;
@@ -71,16 +71,21 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
     this._paragraphs = signal(new Map(), {
       equal: () => false
     });
-    this._paragraphsInput = computed(() => {
+    this._paragraphsWithoutSparkParagraph = computed(() => {
       const paragraphsArray = Array.from(this._paragraphs().values());
       paragraphsArray.shift();
-      const paragraphsInput:Record<string, RenderNode> = {};
-      paragraphsArray.map(paragraph => paragraphsInput[paragraph.id()] = paragraph.print()());
+      const paragraphsInput:{id:string, renderNode:RenderNode}[] = [];
+      paragraphsArray.forEach(paragraph => {
+        paragraphsInput.push({
+          id:paragraph.id(),
+          renderNode:paragraph.print()()
+        });
+      });
       return paragraphsInput;
     });
     this.initializeParagraphs(notebookState, this._paragraphs);
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.PARAGRAPH_COLLECTION_VIEW, computed(() => ({
-      paragraphs: this._paragraphsInput(),
+      paragraphs: this._paragraphsWithoutSparkParagraph(),
       addParagraphCallback:(index:number) => this.insertParagraphRequest(index),
     }))));
     this._responseEvents = {
