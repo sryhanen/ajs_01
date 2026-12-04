@@ -49,19 +49,19 @@ import {Component, input} from '@angular/core';
   selector: 'move-paragraph',
   template: `
     <div class="vstack">
-      <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraph('top')">
+      <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraphCallback()('top')">
         <i class="fa-solid fa-angles-up"></i>
         <p class="mb-0">Move to the top</p>
       </button>
-      <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraph('up')">
+      <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraphCallback()('up')">
         <i class="fa-solid fa-angle-up"></i>
         <p class="mb-0">Move up</p>
       </button>
-      <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraph('down')">
+      <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraphCallback()('down')">
         <i class="fa-solid fa-angle-down"></i>
         <p class="mb-0">Move down</p>
       </button>
-      <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraph('bottom')">
+      <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="moveParagraphCallback()('bottom')">
         <i class="fa-solid fa-angles-down"></i>
         <p class="mb-0">Move to the bottom</p>
       </button>
@@ -70,8 +70,4 @@ import {Component, input} from '@angular/core';
 })
 export class MoveParagraphView {
   moveParagraphCallback = input.required<(position:string) => void>();
-
-  moveParagraph(position:string):void{
-    this.moveParagraphCallback()(position);
-  }
 }
