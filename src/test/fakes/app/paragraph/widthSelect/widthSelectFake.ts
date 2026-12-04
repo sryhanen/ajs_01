@@ -1,4 +1,4 @@
- /*
+/*
  * Teragrep User Interface (ajs_01)
  * Copyright (C) 2019-2026 Suomen Kanuuna Oy
  *
@@ -43,54 +43,19 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Width} from './width';
-import {computed, signal, Signal, WritableSignal} from '@angular/core';
-import {RenderNode} from '../../rendering/renderNode/renderNode';
-import {Requestable} from '../../channel/requestable';
-import {WebSocketPayload} from '../../webSocket/webSocketPayload/webSocketPayload';
-import {RenderNodeImpl} from '../../rendering/renderNode/renderNodeImpl';
-import {RegisteredComponents} from '../../../ui/angular2+/componentRegistry/registeredComponents';
-import {WebSocketResponseImpl} from '../../webSocket/response/webSocketResponseImpl';
-import {WebSocketPayloadImpl} from '../../webSocket/webSocketPayload/webSocketPayloadImpl';
+import {WidthSelect} from '../../../../../app/objects/paragraph/widthSelect/widthSelect';
+import {signal, Signal} from '@angular/core';
+import {RenderNode} from '../../../../../app/objects/rendering/renderNode/renderNode';
+import {RenderNodeFake} from '../../renderNode/renderNodeFake';
 
-export class WidthImpl implements Width {
-  private readonly _requestable:Requestable;
-  private readonly _selector:RenderNode;
-  private readonly _currentWidth:WritableSignal<number>;
-
-  constructor(requestable:Requestable, paragraphState:WebSocketPayload) {
-    this._requestable = requestable;
-    const width = paragraphState.numberProperty('colWidth');
-    this._currentWidth = signal(width);
-    this._selector = new RenderNodeImpl(RegisteredComponents.WIDTH_SELECT_VIEW, computed(() => ({
-      currentWidth: this._currentWidth(),
-      selectWidthCallback: (width:number) => this.updateWidth(width),
-    })));
-  }
-
+export class WidthSelectFake implements WidthSelect {
   currentWidth(): Signal<number> {
-    return this._currentWidth;
+    return signal(0);
   }
 
-  response(json: object): void {
-    const responseMessage = new WebSocketResponseImpl(new WebSocketPayloadImpl(json));
-    if(responseMessage.operation() === 'PARAGRAPH_CONFIG'){
-      const newWidth = responseMessage.dataAsWebSocketPayload().numberProperty('colWidth');
-      this._currentWidth.set(newWidth);
-    }
-  }
+  response(json: object): void {}
 
-  selector(): RenderNode {
-    return this._selector;
-  }
-
-  private updateWidth(width:number):void{
-    this._currentWidth.set(width);
-    this._requestable.request({
-      op:'PARAGRAPH_CONFIG',
-      data:{
-        colWidth:width,
-      }
-    });
+  print():Signal<RenderNode>{
+    return signal(new RenderNodeFake());
   }
 }

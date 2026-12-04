@@ -51,7 +51,7 @@ import {Execution} from '../execution/execution';
 import {Actions} from './actions';
 import {RenderNodeImpl} from '../../rendering/renderNode/renderNodeImpl';
 import {RegisteredComponents} from '../../../ui/angular2+/componentRegistry/registeredComponents';
-import {Width} from '../width/width';
+import {WidthSelect} from '../widthSelect/widthSelect';
 import {Editor} from '../editor/editor';
 import {ExecutionImpl} from '../execution/executionImpl';
 import {WebSocketPayload} from '../../webSocket/webSocketPayload/webSocketPayload';
@@ -68,7 +68,7 @@ export class ActionsImpl implements Actions {
   private readonly _removeParagraph:RenderNode;
   private readonly _toggleParagraphExecution:RenderNode;
   private readonly _moveParagraph:RenderNode;
-  private readonly _selectWidth:RenderNode;
+  private readonly _widthSelect:RenderNode;
   private readonly _execution:Execution;
   private readonly _executor:Executor;
 
@@ -76,7 +76,7 @@ export class ActionsImpl implements Actions {
     editor:Editor,
     output:Output,
     paragraph:Paragraph,
-    width:Width,
+    widthSelect:WidthSelect,
     paragraphState:WebSocketPayload,
     execution:Execution = new ExecutionImpl(paragraphState, editor),
     executor:Executor = new ExecutorImpl(this, paragraphState, execution),
@@ -108,7 +108,7 @@ export class ActionsImpl implements Actions {
       disable:this._execution.executionIsOngoing()()
     })));
     this._toggleParagraphExecution = this._executor.toggler();
-    this._selectWidth = width.selector();
+    this._widthSelect = widthSelect.print()();
     this._moveParagraph = new RenderNodeImpl(RegisteredComponents.MOVE_PARAGRAPH_VIEW, computed(() => ({
       moveParagraphCallback: (position:string) => this._requestable.request({
         op:'MOVE_PARAGRAPH',
@@ -156,7 +156,7 @@ export class ActionsImpl implements Actions {
   }
 
   selectWidth(): RenderNode {
-    return this._selectWidth;
+    return this._widthSelect;
   }
 
   moveParagraph(): RenderNode {

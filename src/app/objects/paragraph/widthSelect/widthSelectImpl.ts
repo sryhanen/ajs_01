@@ -43,19 +43,54 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Width} from '../../../../../app/objects/paragraph/width/width';
-import {signal, Signal} from '@angular/core';
-import {RenderNode} from '../../../../../app/objects/rendering/renderNode/renderNode';
-import {RenderNodeFake} from '../../renderNode/renderNodeFake';
+import {WidthSelect} from './widthSelect';
+import {computed, signal, Signal, WritableSignal} from '@angular/core';
+import {RenderNode} from '../../rendering/renderNode/renderNode';
+import {Requestable} from '../../channel/requestable';
+import {WebSocketPayload} from '../../webSocket/webSocketPayload/webSocketPayload';
+import {RenderNodeImpl} from '../../rendering/renderNode/renderNodeImpl';
+import {RegisteredComponents} from '../../../ui/angular2+/componentRegistry/registeredComponents';
+import {WebSocketResponseImpl} from '../../webSocket/response/webSocketResponseImpl';
+import {WebSocketPayloadImpl} from '../../webSocket/webSocketPayload/webSocketPayloadImpl';
 
-export class WidthFake implements Width {
-  currentWidth(): Signal<number> {
-    return signal(0);
+export class WidthSelectImpl implements WidthSelect {
+  private readonly _requestable:Requestable;
+  private readonly _currentWidth:WritableSignal<number>;
+  private readonly _printSignal:Signal<RenderNode>;
+
+  constructor(requestable:Requestable, paragraphState:WebSocketPayload) {
+    this._requestable = requestable;
+    const width = paragraphState.numberProperty('colWidth');
+    this._currentWidth = signal(width);
+    this._printSignal = signal(new RenderNodeImpl(RegisteredComponents.WIDTH_SELECT_VIEW, computed(() => ({
+      currentWidth: this._currentWidth(),
+      selectWidthCallback: (width:number) => this.updateWidth(width),
+    }))));
   }
 
-  response(json: object): void {}
+  response(json: object): void {
+    const responseMessage = new WebSocketResponseImpl(new WebSocketPayloadImpl(json));
+    if(responseMessage.operation() === 'PARAGRAPH_WIDTH'){
+      const newWidth = responseMessage.dataAsWebSocketPayload().numberProperty('colWidth');
+      this._currentWidth.set(newWidth);
+    }
+  }
 
-  selector(): RenderNode {
-    return new RenderNodeFake();
+  currentWidth(): Signal<number> {
+    return this._currentWidth;
+  }
+
+  print():Signal<RenderNode> {
+    return this._printSignal;
+  }
+
+  private updateWidth(width:number):void{
+    this._currentWidth.set(width);
+    this._requestable.request({
+      op:'PARAGRAPH_WIDTH',
+      data:{
+        colWidth:width,
+      }
+    });
   }
 }

@@ -44,13 +44,12 @@
  * a licensee so wish it.
  */
 import {Respondable} from '../../channel/respondable';
+import {Printable} from '../../rendering/printable/printable';
 import {Signal} from '@angular/core';
-import {RenderNode} from '../../rendering/renderNode/renderNode';
 
 /**
- * Width selects the used width to a paragraph and yields current width value
+ * WidthSelect allows user to select current paragraph column width
  */
-export interface Width extends Respondable {
+export interface WidthSelect extends Respondable, Printable {
   currentWidth():Signal<number>;
-  selector():RenderNode;
 }

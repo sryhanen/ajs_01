@@ -48,14 +48,14 @@ import {ActionsImpl} from './actionsImpl';
 import {Editor} from '../editor/editor';
 import {Output} from '../../output/output';
 import {Paragraph} from '../paragraph';
-import {Width} from '../width/width';
+import {WidthSelect} from '../widthSelect/widthSelect';
 import {WebSocketPayload} from '../../webSocket/webSocketPayload/webSocketPayload';
 import {Execution} from '../execution/execution';
 import {EditorFake} from '../../../../test/fakes/app/paragraph/editor/editorFake';
 import {OutputFake} from '../../../../test/fakes/app/output/outputFake';
 import {ParagraphFake} from '../../../../test/fakes/app/paragraph/paragraphFake';
 import {WebSocketPayloadImpl} from '../../webSocket/webSocketPayload/webSocketPayloadImpl';
-import {WidthFake} from '../../../../test/fakes/app/paragraph/width/widthFake';
+import {WidthSelectFake} from '../../../../test/fakes/app/paragraph/widthSelect/widthSelectFake';
 import {ServerParagraphFakeImpl} from '../../../../test/fakes/server/paragraph/serverParagraphFakeImpl';
 import {ExecutionFake} from '../../../../test/fakes/app/paragraph/execution/executionFake';
 
@@ -64,7 +64,7 @@ describe('Actions unit test', () => {
   let editor: Editor;
   let output: Output;
   let paragraph: Paragraph;
-  let width: Width;
+  let width: WidthSelect;
   let paragraphState: WebSocketPayload;
   let execution: Execution;
 
@@ -72,7 +72,7 @@ describe('Actions unit test', () => {
     editor = new EditorFake();
     output = new OutputFake();
     paragraph = new ParagraphFake();
-    width = new WidthFake();
+    width = new WidthSelectFake();
     paragraphState = new WebSocketPayloadImpl(new ServerParagraphFakeImpl().paragraphState());
     execution = new ExecutionFake();
     actions = new ActionsImpl(editor, output, paragraph,width, paragraphState, execution);

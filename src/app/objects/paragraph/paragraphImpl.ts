@@ -63,8 +63,8 @@ import {DplLog} from './dplLog/dplLog';
 import {TitleImpl} from './title/titleImpl';
 import {Title} from './title/title';
 import {ActionsImpl} from './actions/actionsImpl';
-import {WidthImpl} from './width/widthImpl';
-import {Width} from './width/width';
+import {WidthSelectImpl} from './widthSelect/widthSelectImpl';
+import {WidthSelect} from './widthSelect/widthSelect';
 import {Actions} from './actions/actions';
 
 export class ParagraphImpl implements Paragraph {
@@ -76,7 +76,7 @@ export class ParagraphImpl implements Paragraph {
   private readonly _paragraphState: WebSocketPayload;
   private readonly _renderNode: Signal<RenderNode>;
   private readonly _paragraphIdFilter: WebSocketResponsePropertyEqualsFilter;
-  private readonly _width:Width;
+  private readonly _width:WidthSelect;
   private readonly _actions: Actions;
 
   constructor(requestable:Requestable,
@@ -85,7 +85,7 @@ export class ParagraphImpl implements Paragraph {
               output:Output = new OutputImpl(this, paragraphState),
               dplLog:DplLog = new DplLogImpl(),
               title:Title = new TitleImpl(paragraphState, this),
-              width:Width = new WidthImpl(this, paragraphState),
+              width:WidthSelect = new WidthSelectImpl(this, paragraphState),
               actions:Actions = new ActionsImpl(editor, output, this, width, paragraphState),
   ) {
     this._requestable = requestable;
