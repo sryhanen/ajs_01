@@ -1,4 +1,4 @@
-/*
+ /*
  * Teragrep User Interface (ajs_01)
  * Copyright (C) 2019-2026 Suomen Kanuuna Oy
  *
@@ -60,7 +60,7 @@ export class WidthImpl implements Width {
 
   constructor(requestable:Requestable, paragraphState:WebSocketPayload) {
     this._requestable = requestable;
-    const width = paragraphState.objectPropertyAsPayload('config').numberProperty('colWidth');
+    const width = paragraphState.numberProperty('colWidth');
     this._currentWidth = signal(width);
     this._selector = new RenderNodeImpl(RegisteredComponents.WIDTH_SELECT_VIEW, computed(() => ({
       currentWidth: this._currentWidth(),

@@ -50,7 +50,7 @@ import {ServerExecutionState} from '../execution/serverExecutionState';
 export type ServerParagraphState = {
   id: string;
   title?: string;
-  config:object;
+  colWidth: number;
   output?: ServerOutputState;
   editor: ServerEditorState;
   execution:ServerExecutionState;
