@@ -85,8 +85,8 @@ export class ParagraphImpl implements Paragraph {
               output:Output = new OutputImpl(this, paragraphState),
               dplLog:DplLog = new DplLogImpl(),
               title:Title = new TitleImpl(paragraphState, this),
-              width:WidthSelect = new WidthSelectImpl(this, paragraphState),
-              actions:Actions = new ActionsImpl(editor, output, this, width, paragraphState),
+              widthSelect:WidthSelect = new WidthSelectImpl(this, paragraphState),
+              actions:Actions = new ActionsImpl(editor, output, this, widthSelect, paragraphState),
   ) {
     this._requestable = requestable;
     this._paragraphState = paragraphState;
@@ -94,7 +94,7 @@ export class ParagraphImpl implements Paragraph {
     this._dplLog = dplLog;
     this._output = output;
     this._title = title;
-    this._width = width;
+    this._width = widthSelect;
     this._actions = actions;
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.PARAGRAPH_VIEW, computed(() => ({
       paragraphId:this.id(),

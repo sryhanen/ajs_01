@@ -54,120 +54,55 @@ import {IdFakeImpl} from '../../../test/fakes/server/id/idFakeImpl';
 import {EditorFake} from '../../../test/fakes/app/paragraph/editor/editorFake';
 import {OutputFake} from '../../../test/fakes/app/output/outputFake';
 import {DplLogFake} from '../../../test/fakes/app/paragraph/dplLog/dplLogFake';
-import {ExecutionFake} from '../../../test/fakes/app/paragraph/execution/executionFake';
+import {WidthSelectFake} from '../../../test/fakes/app/paragraph/widthSelect/widthSelectFake';
+import {TitleFake} from '../../../test/fakes/app/paragraph/title/titleFake';
+import {ActionsFake} from '../../../test/fakes/app/paragraph/actions/actionsFake';
 
 describe('Paragraph', () => {
   let requestable: Requestable;
   let paragraph: Paragraph;
 
-  it('Should print RenderNode', () => {
+  it('Should have renderNode', () => {
     requestable = new FakeChannel();
     const paragraphState = new ServerParagraphFakeImpl().paragraphState();
     paragraph = new ParagraphImpl(requestable, new WebSocketPayloadImpl(paragraphState));
-    const renderNode:RenderNode = paragraph.print()();
-    expect(renderNode.isStub()).toBe(false);
+    const renderNode = paragraph.print()();
+    expect(renderNode.inputs()()['paragraphId']).toBeDefined();
+    expect(renderNode.inputs()()['width']).toBeDefined();
+    expect(renderNode.inputs()()['title']).toBeDefined();
+    expect(renderNode.inputs()()['editor']).toBeDefined();
+    expect(renderNode.inputs()()['actions']).toBeDefined();
+    expect(renderNode.inputs()()['dplLog']).toBeDefined();
+    expect(renderNode.inputs()()['output']).toBeDefined();
   });
 
-  it('Should print paragraphId', () => {
-    requestable = new FakeChannel();
-    const paragraphState = new ServerParagraphFakeImpl().paragraphState();
-    paragraph = new ParagraphImpl(requestable, new WebSocketPayloadImpl(paragraphState));
-    const paragraphId = paragraph.print()().inputs()()['paragraphId'];
-    expect(paragraphId).toBeDefined();
-  });
-
-  it('Should print Editor', () => {
-    requestable = new FakeChannel();
-    const paragraphState = new ServerParagraphFakeImpl().paragraphState();
-    paragraph = new ParagraphImpl(requestable, new WebSocketPayloadImpl(paragraphState));
-    const editor = paragraph.print()().inputs()()['editor'];
-    expect(editor).toBeDefined();
-  });
-
-  it('Should respond Editor', () => {
-    requestable = new FakeChannel();
-    const paragraphState = new ServerParagraphFakeImpl().paragraphState();
-    const editor = new EditorFake();
-    paragraph = new ParagraphImpl(requestable, new WebSocketPayloadImpl(paragraphState), editor);
-    const response = {
-      op:'',
-      data:{}
-    };
-    const responseSpy = vi.spyOn(editor, 'response');
-    paragraph.response(response);
-    expect(responseSpy).toHaveBeenCalledExactlyOnceWith(response);
-  });
-
-  it('Should print Actions', () => {
-    requestable = new FakeChannel();
-    const paragraphState = new ServerParagraphFakeImpl().paragraphState();
-    paragraph = new ParagraphImpl(requestable, new WebSocketPayloadImpl(paragraphState));
-    const actions = paragraph.print()().inputs()()['actions'];
-    expect(actions).toBeDefined();
-  });
-
-  it('Should print Output', () => {
-    requestable = new FakeChannel();
-    const paragraphState = new ServerParagraphFakeImpl().paragraphState();
-    paragraph = new ParagraphImpl(requestable, new WebSocketPayloadImpl(paragraphState));
-    const output = paragraph.print()().inputs()()['output'];
-    expect(output).toBeDefined();
-  });
-
-  it('Should respond Output', () => {
-    requestable = new FakeChannel();
-    const paragraphState = new ServerParagraphFakeImpl().paragraphState();
-    const editor = new EditorFake();
-    const output = new OutputFake();
-    paragraph = new ParagraphImpl(requestable, new WebSocketPayloadImpl(paragraphState), editor, output);
-    const response = {
-      op:'',
-      data:{}
-    };
-    const responseSpy = vi.spyOn(output, 'response');
-    paragraph.response(response);
-    expect(responseSpy).toHaveBeenCalledExactlyOnceWith(response);
-  });
-
-  it('Should print DplLog', () => {
-    requestable = new FakeChannel();
-    const paragraphState = new ServerParagraphFakeImpl().paragraphState();
-    paragraph = new ParagraphImpl(requestable, new WebSocketPayloadImpl(paragraphState));
-    const dplLog = paragraph.print()().inputs()()['dplLog'];
-    expect(dplLog).toBeDefined();
-  });
-
-  it('Should respond DplLog', () => {
+  it('Should respond children', () => {
     requestable = new FakeChannel();
     const paragraphState = new ServerParagraphFakeImpl().paragraphState();
     const editor = new EditorFake();
     const output = new OutputFake();
     const dplLog = new DplLogFake();
-    paragraph = new ParagraphImpl(requestable, new WebSocketPayloadImpl(paragraphState), editor, output, dplLog);
+    const title = new TitleFake();
+    const widthSelect = new WidthSelectFake();
+    const actions = new ActionsFake();
+    paragraph = new ParagraphImpl(requestable, new WebSocketPayloadImpl(paragraphState), editor, output, dplLog, title, widthSelect, actions);
     const response = {
       op:'',
       data:{}
     };
-    const responseSpy = vi.spyOn(dplLog, 'response');
+    const editorSpy = vi.spyOn(editor, 'response');
+    const outputSpy = vi.spyOn(output, 'response');
+    const dplLogSpy = vi.spyOn(dplLog, 'response');
+    const titleSpy = vi.spyOn(title, 'response');
+    const widthSelectSpy = vi.spyOn(widthSelect, 'response');
+    const actionsSpy = vi.spyOn(actions, 'response');
     paragraph.response(response);
-    expect(responseSpy).toHaveBeenCalledExactlyOnceWith(response);
-  });
-
-  it('Should respond Execution', () => {
-    requestable = new FakeChannel();
-    const paragraphState = new ServerParagraphFakeImpl().paragraphState();
-    const editor = new EditorFake();
-    const output = new OutputFake();
-    const dplLog = new DplLogFake();
-    const execution = new ExecutionFake();
-    paragraph = new ParagraphImpl(requestable, new WebSocketPayloadImpl(paragraphState), editor, output, dplLog, execution);
-    const response = {
-      op:'',
-      data:{}
-    };
-    const responseSpy = vi.spyOn(execution, 'response');
-    paragraph.response(response);
-    expect(responseSpy).toHaveBeenCalledExactlyOnceWith(response);
+    expect(editorSpy).toHaveBeenCalledExactlyOnceWith(response);
+    expect(outputSpy).toHaveBeenCalledExactlyOnceWith(response);
+    expect(dplLogSpy).toHaveBeenCalledExactlyOnceWith(response);
+    expect(titleSpy).toHaveBeenCalledExactlyOnceWith(response);
+    expect(widthSelectSpy).toHaveBeenCalledExactlyOnceWith(response);
+    expect(actionsSpy).toHaveBeenCalledExactlyOnceWith(response);
   });
 
   it('Should have id', () => {
