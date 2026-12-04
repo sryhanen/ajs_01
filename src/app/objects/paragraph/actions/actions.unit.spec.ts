@@ -113,4 +113,24 @@ describe('Actions unit test', () => {
   it('Should have moveParagraph', () => {
     expect(actions.moveParagraph().isStub()).toBe(false);
   });
+
+  it('Should respond execution', () => {
+    const response = {
+      op:'',
+      data:{}
+    };
+    const executionSpy = vi.spyOn(execution, 'response');
+    actions.response(response);
+    expect(executionSpy).toHaveBeenCalledExactlyOnceWith(response);
+  });
+
+  it('Should request paragraph', () => {
+    const request = {
+      op:'',
+      data:{}
+    };
+    const paragraphSpy = vi.spyOn(paragraph, 'request');
+    actions.request(request);
+    expect(paragraphSpy).toHaveBeenCalledExactlyOnceWith(request);
+  });
 });
