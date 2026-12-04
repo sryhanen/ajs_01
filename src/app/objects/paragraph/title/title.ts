@@ -46,6 +46,7 @@
 import {Respondable} from '../../channel/respondable';
 import {Printable} from '../../rendering/printable/printable';
 
-export interface Title extends Printable, Respondable {
-  update(title:string):void;
-}
+/**
+ * Title displays a title and allows user to update it.
+ */
+export interface Title extends Printable, Respondable {}

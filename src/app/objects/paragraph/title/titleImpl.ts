@@ -63,7 +63,7 @@ export class TitleImpl implements Title{
     this._requestable = requestable;
     this._printSignal = signal(new RenderNodeImpl(RegisteredComponents.TITLE_VIEW, computed(() => ({
       titleText:this._titleText(),
-      updateTitleCallback:(title:string) => this.update(title)
+      updateTitleCallback:(title:string) => this.updateTitle(title)
     }))));
   }
 
@@ -78,7 +78,7 @@ export class TitleImpl implements Title{
     }
   }
 
-  update(title:string):void{
+  private updateTitle(title:string):void{
     this._titleText.set(title);
     this._requestable.request({
       op: 'PARAGRAPH_TITLE',
