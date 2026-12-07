@@ -44,7 +44,6 @@
  * a licensee so wish it.
  */
 import {Component, input} from '@angular/core';
-import {EditorStyle} from '../../../../../objects/paragraph/editor/editorStyle/editorStyle';
 import {FormsModule} from '@angular/forms';
 
 @Component({
@@ -62,14 +61,16 @@ import {FormsModule} from '@angular/forms';
           <i class="fas fa-text-height"></i>
         </span>
         <label class="form-label-col ms-1">Font size</label>
-        <select class="form-select form-select-sm w-auto ms-auto" aria-label="Select font size"
+        <select class="form-select form-select-sm w-auto ms-auto"
+                aria-label="Select font size"
+                role="listbox"
                 [ngModel]="currentFontSize()"
-                (ngModelChange)="updateFontSize($event)">
+                (ngModelChange)="updateFontSizeCallback()($event)">
           @for (fontSizeOption of fontSizeOptions(); track $index) {
             @if (fontSizeOption === currentFontSize()) {
-              <option [ngValue]="fontSizeOption" selected>{{ fontSizeOption }}</option>
+              <option role="option" [ngValue]="fontSizeOption" selected>{{ fontSizeOption }}</option>
             } @else {
-              <option [ngValue]="fontSizeOption">{{ fontSizeOption }}</option>
+              <option role="option" [ngValue]="fontSizeOption">{{ fontSizeOption }}</option>
             }
           }
         </select>
@@ -80,9 +81,9 @@ import {FormsModule} from '@angular/forms';
       <li class="dropdown-item d-flex align-items-center justify-content-between">
         <div class="form-check form-switch">
           <input class="form-check-input" type="checkbox" role="switch"
-                 [ngModel]="displayLineNumbers()"
-                 (ngModelChange)="updateLineNumberVisibility($event)"
-                 [checked]="displayLineNumbers()">
+                 [ngModel]="lineNumbersAreVisible()"
+                 (ngModelChange)="updateLineNumberVisibilityCallback()($event)"
+                 [checked]="lineNumbersAreVisible()">
           <label class="form-check-label">Toggle line numbers</label>
         </div>
       </li>
@@ -90,17 +91,9 @@ import {FormsModule} from '@angular/forms';
   `
 })
 export class EditorStyleView {
-  fontSizeOptions = input.required<number[]>();
   currentFontSize = input.required<number>();
-  displayLineNumbers = input.required<boolean>();
+  lineNumbersAreVisible = input.required<boolean>();
   updateFontSizeCallback = input.required<(fontSize:number) => void>();
   updateLineNumberVisibilityCallback = input.required<(isVisible:boolean) => void>();
-
-  updateFontSize(fontSize:number):void{
-    this.updateFontSizeCallback()(fontSize);
-  }
-
-  updateLineNumberVisibility(isVisible:boolean):void{
-    this.updateLineNumberVisibilityCallback()(isVisible);
-  }
+  fontSizeOptions = input<number[]>([9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
 }

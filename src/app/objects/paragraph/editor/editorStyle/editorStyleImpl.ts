@@ -59,23 +59,21 @@ export class EditorStyleImpl implements EditorStyle {
   private readonly _requestable:Requestable;
   private readonly _printSignal:Signal<RenderNode>;
   private readonly _currentFontSize:WritableSignal<number>;
-  private readonly _displayLineNumbers:WritableSignal<boolean>;
+  private readonly _lineNumbersAreVisible:WritableSignal<boolean>;
   private readonly _style:WebSocketPayload;
 
   constructor(editor:ace.Ace.Editor,
               requestable:Requestable,
-              paragraphState:WebSocketPayload,
-              fontSizeOptions:number[] = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+              paragraphState:WebSocketPayload
   ) {
     this._editor = editor;
     this._requestable = requestable;
     this._style = paragraphState.objectPropertyAsPayload('editor').objectPropertyAsPayload('style');
     this._currentFontSize = signal(this._style.numberProperty('fontSize'));
-    this._displayLineNumbers = signal(this._style.booleanProperty('lineNumberVisibility'));
+    this._lineNumbersAreVisible = signal(this._style.booleanProperty('lineNumberVisibility'));
     this._printSignal = signal(new RenderNodeImpl(RegisteredComponents.EDITOR_STYLE_VIEW, computed(() => ({
-      fontSizeOptions:fontSizeOptions,
       currentFontSize:this._currentFontSize(),
-      displayLineNumbers:this._displayLineNumbers(),
+      lineNumbersAreVisible:this._lineNumbersAreVisible(),
       updateFontSizeCallback: (fontSize:number) => this.updateFontSize(fontSize),
       updateLineNumberVisibilityCallback: (isVisible:boolean)=> this.updateLineNumberVisibility(isVisible)
     }))));
@@ -118,7 +116,7 @@ export class EditorStyleImpl implements EditorStyle {
 
   private applyLineNumberVisibility(isVisible:boolean):void{
     this._editor.renderer.setShowGutter(isVisible);
-    this._displayLineNumbers.set(isVisible);
+    this._lineNumbersAreVisible.set(isVisible);
   }
 
   private updateLineNumberVisibility(isVisible: boolean): void {
