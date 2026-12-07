@@ -56,8 +56,9 @@ import {FormsModule} from '@angular/forms';
       <i class="fas fa-arrows-left-right ms-2"></i>
       <p class="mb-0 fw-bolder">Width</p>
       <select class="form-select w-auto flex-shrink-0" [ngModel]="currentWidth()"
-              (ngModelChange)="selectWidthCallback()($event)" >
-        @for(widthOption of widthOptions; track $index) {
+              (ngModelChange)="selectWidthCallback()($event)"
+              role="listbox">
+        @for(widthOption of widthOptions(); track $index) {
           @if(widthOption.value === currentWidth()){
             <option [ngValue]="widthOption.value" selected>{{widthOption.text}}</option>
           }
@@ -72,10 +73,10 @@ import {FormsModule} from '@angular/forms';
 export class WidthSelectView {
   currentWidth = input.required<number>();
   selectWidthCallback = input.required<(width:number) => void>();
-  widthOptions:{value:number, text:string}[] = [
+  widthOptions = input<{value:number, text:string}[]>([
     {value: 12, text: 'Full width'},
     {value: 8, text: '2/3 width'},
     {value: 6, text: 'Half width'},
     {value: 4, text: '1/3 width'},
-  ];
+  ]);
 }
