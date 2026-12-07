@@ -57,10 +57,10 @@ import {Modal} from 'bootstrap';
             (click)="openRemoveParagraphDialog()"
             [disabled]="disable()">
       <i class="fa-solid fa-trash-can"
-         title="Clear output">
+         title="Remove paragraph">
       </i>
     </button>
-    <div #confirmRemoveParagraph class="modal" tabindex="-1">
+    <div #confirmRemoveParagraph class="modal" tabindex="-1" role="dialog">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
