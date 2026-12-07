@@ -52,7 +52,6 @@ import {Component, input} from '@angular/core';
             (click)="startExecutionCallback()()"
             [disabled]="disable()">
       <i class="fas fa-play"
-         role="button"
          title="Run this paragraph (Shift+Enter)">
       </i>
     </button>

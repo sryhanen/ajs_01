@@ -49,7 +49,7 @@ import {Component, input} from '@angular/core';
   selector: 'toggler',
   template: `
     <button class="btn btn-link-secondary d-inline-flex gap-2 align-items-center" style="text-transform: none;" (click)="toggle()">
-      <i class="fas fa-play"></i>
+      <i [class]="isDisabled() ? 'fas fa-play' : 'fas fa-stop'"></i>
       <p class="mb-0">{{ isDisabled() ? 'Enable run' : 'Disable run' }}</p>
     </button>
   `
