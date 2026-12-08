@@ -49,16 +49,34 @@ import {ComponentRef} from '@angular/core';
 import {WebSocketPayloadImpl} from '../../../../objects/webSocket/webSocketPayload/webSocketPayloadImpl';
 import {EditorStateRule} from '../../../../objects/paragraph/editor/editorRule/editorStateRule/editorStateRule';
 import ace from 'ace-builds';
+import {RenderNode} from '../../../../objects/rendering/renderNode/renderNode';
+import {RenderNodeFake} from '../../../../../test/fakes/app/renderNode/renderNodeFake';
+import {
+  FakeComponentRegistryProvider
+} from '../../../../../test/fakes/app/componentRegistry/fakeComponentRegistryProvider';
+import {ServerParagraphFakeImpl} from '../../../../../test/fakes/server/paragraph/serverParagraphFakeImpl';
+import {
+  ServerParagraphFakeWithEditor
+} from '../../../../../test/fakes/server/paragraph/withEditor/serverParagraphFakeWithEditor';
+import {ServerEditorFakeImpl} from '../../../../../test/fakes/server/editor/serverEditorFakeImpl';
 
 describe('EditorView functional test', () => {
   let componentRef:ComponentRef<EditorView>;
   let container: HTMLElement;
+  let editorStyle:RenderNode;
+  let editor:ace.Ace.Editor;
 
   beforeEach(async () => {
+    editorStyle = new RenderNodeFake();
+    editor = ace.edit();
     const renderResult = await render(EditorView, {
       inputs:{
-        editorRules:[]
-      }
+        editor:editor,
+        editorStyle:editorStyle,
+        editorRules:[],
+        cleanUpEditorCallback: () => {}
+      },
+      providers: [FakeComponentRegistryProvider]
     });
     componentRef = renderResult.fixture.componentRef;
     container = renderResult.container;
@@ -70,14 +88,8 @@ describe('EditorView functional test', () => {
 
   it('Should re-render editor on editorRule update', () => {
     const editorTextContent = 'some text content';
-    const paragraphState =  new WebSocketPayloadImpl({
-      status:'',
-      config:{
-        fontSize:0,
-        lineNumbers:false,
-      },
-      text:editorTextContent
-    });
+    const fakeParagraph = new ServerParagraphFakeWithEditor(new ServerParagraphFakeImpl(), new ServerEditorFakeImpl(editorTextContent));
+    const paragraphState =  new WebSocketPayloadImpl(fakeParagraph.paragraphState());
     componentRef.setInput('editorRules', [
       new EditorStateRule(paragraphState)
     ]);
