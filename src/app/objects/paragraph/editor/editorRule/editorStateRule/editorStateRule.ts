@@ -48,24 +48,15 @@ import {Ace} from 'ace-builds';
 import {WebSocketPayload} from '../../../../webSocket/webSocketPayload/webSocketPayload';
 
 export class EditorStateRule implements EditorRule {
-  private readonly _paragraphState:WebSocketPayload;
+  private readonly _editorState:WebSocketPayload;
 
   constructor(paragraphState:WebSocketPayload) {
-    this._paragraphState = paragraphState;
+    this._editorState = paragraphState.objectPropertyAsPayload('editor');
   }
 
   applyTo(editor: Ace.Editor): void {
-    const config = this._paragraphState.objectPropertyAsPayload('config');
-    const paragraphStatus = this._paragraphState.stringProperty('status');
-    const disableEditor = paragraphStatus === 'PENDING' || paragraphStatus === 'RUNNING';
-    editor.setFontSize(config.numberProperty('fontSize'));
-    editor.setValue(this._paragraphState.stringProperty('text'));
+    editor.setValue(this._editorState.stringProperty('text'));
     editor.clearSelection();
-    editor.setReadOnly(disableEditor);
-    if(disableEditor){
-      editor.setStyle('paragraph-disable');
-    }
-    editor.renderer.setShowGutter(config.booleanProperty('lineNumbers'));
     editor.setShowFoldWidgets(false);
     editor.getSession().setUseWrapMode(true);
     editor.setOption('maxLines', 30);

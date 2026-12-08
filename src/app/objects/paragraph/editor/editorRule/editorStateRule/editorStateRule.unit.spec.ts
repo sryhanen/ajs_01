@@ -46,159 +46,24 @@
 import {EditorStateRule} from './editorStateRule';
 import ace from 'ace-builds';
 import {WebSocketPayloadImpl} from '../../../../webSocket/webSocketPayload/webSocketPayloadImpl';
+import {ServerParagraphFakeImpl} from '../../../../../../test/fakes/server/paragraph/serverParagraphFakeImpl';
+import {
+  ServerParagraphFakeWithEditor
+} from '../../../../../../test/fakes/server/paragraph/withEditor/serverParagraphFakeWithEditor';
+import {ServerEditorFakeImpl} from '../../../../../../test/fakes/server/editor/serverEditorFakeImpl';
 
 describe('EditorStateRule unit test', () => {
-  const fontSize = 12;
   const textValue = 'some text value';
+  const paragraphState = new ServerParagraphFakeWithEditor(new ServerParagraphFakeImpl(), new ServerEditorFakeImpl(textValue)).paragraphState();
+  const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphState));
 
-  it('Should have max lines', () => {
-    const paragraphData = {
-      status:'RUNNING',
-      text:textValue,
-      config:{
-        fontSize: fontSize,
-        lineNumbers: false,
-      }
-    };
+  it('Should apply editor state', () => {
     const editor = ace.edit(document.createElement('div'));
-    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
-    editorStateRule.applyTo(editor);
-    expect(editor.getOption('maxLines')).toEqual(30);
-  });
-
-  it('Should use wrap mode', () => {
-    const paragraphData = {
-      status:'RUNNING',
-      text:textValue,
-      config:{
-        fontSize: fontSize,
-        lineNumbers: false,
-      }
-    };
-    const editor = ace.edit(document.createElement('div'));
-    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
-    editorStateRule.applyTo(editor);
-    expect(editor.getSession().getUseWrapMode()).toBe(true);
-  });
-
-
-  it('Should not show fold widgets', () => {
-    const paragraphData = {
-      status:'RUNNING',
-      text:textValue,
-      config:{
-        fontSize: fontSize,
-        lineNumbers: false,
-      }
-    };
-    const editor = ace.edit(document.createElement('div'));
-    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
-    editorStateRule.applyTo(editor);
-    expect(editor.getShowFoldWidgets()).toBe(false);
-  });
-
-  it('Should not show gutter', () => {
-    const paragraphData = {
-      status:'RUNNING',
-      text:textValue,
-      config:{
-        fontSize: fontSize,
-        lineNumbers: false,
-      }
-    };
-    const editor = ace.edit(document.createElement('div'));
-    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
-    editorStateRule.applyTo(editor);
-    expect(editor.renderer.getShowGutter()).toEqual(false);
-  });
-
-  it('Should show gutter', () => {
-    const paragraphData = {
-      status:'RUNNING',
-      text:textValue,
-      config:{
-        fontSize: fontSize,
-        lineNumbers: true,
-      }
-    };
-    const editor = ace.edit(document.createElement('div'));
-    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
-    editorStateRule.applyTo(editor);
-    expect(editor.renderer.getShowGutter()).toEqual(true);
-  });
-
-  it('Should have fontSize', () => {
-    const paragraphData = {
-      status:'RUNNING',
-      text:textValue,
-      config:{
-        fontSize: fontSize,
-        lineNumbers: false,
-      }
-    };
-    const editor = ace.edit(document.createElement('div'));
-    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
-    editorStateRule.applyTo(editor);
-    expect(editor.getFontSize()).toEqual(fontSize);
-  });
-
-  it('Should have initial text value', () => {
-    const paragraphData = {
-      status:'RUNNING',
-      text:textValue,
-      config:{
-        fontSize: fontSize,
-        lineNumbers: false,
-      }
-    };
-    const editor = ace.edit(document.createElement('div'));
-    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
     editorStateRule.applyTo(editor);
     expect(editor.getValue()).toEqual(textValue);
-  });
-
-  it('Should be readonly', () => {
-    const paragraphData = {
-      status:'RUNNING',
-      text:textValue,
-      config:{
-        fontSize: fontSize,
-        lineNumbers: false,
-      }
-    };
-    const editor = ace.edit(document.createElement('div'));
-    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
-    editorStateRule.applyTo(editor);
-    expect(editor.getReadOnly()).toBe(true);
-  });
-
-  it('Should be readonly', () => {
-    const paragraphData = {
-      status:'PENDING',
-      text:textValue,
-      config:{
-        fontSize: fontSize,
-        lineNumbers: false,
-      }
-    };
-    const editor = ace.edit(document.createElement('div'));
-    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
-    editorStateRule.applyTo(editor);
-    expect(editor.getReadOnly()).toBe(true);
-  });
-
-  it('Should not be readonly', () => {
-    const paragraphData = {
-      status:'FINISHED',
-      text:textValue,
-      config:{
-        fontSize: fontSize,
-        lineNumbers: false,
-      }
-    };
-    const editor = ace.edit(document.createElement('div'));
-    const editorStateRule: EditorStateRule = new EditorStateRule(new WebSocketPayloadImpl(paragraphData));
-    editorStateRule.applyTo(editor);
-    expect(editor.getReadOnly()).toBe(false);
+    expect(editor.getReadOnly()).toEqual(false);
+    expect(editor.getShowFoldWidgets()).toBe(false);
+    expect(editor.getSession().getUseWrapMode()).toBe(true);
+    expect(editor.getOption('maxLines')).toEqual(30);
   });
 });
