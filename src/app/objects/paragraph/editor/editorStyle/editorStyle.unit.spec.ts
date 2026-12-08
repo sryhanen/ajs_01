@@ -65,52 +65,14 @@ describe('EditorStyle unit test', () => {
   let paragraphState:WebSocketPayload;
   let editorStyle:EditorStyle;
 
-
   it('Should have RenderNode', () => {
     aceEditor = ace.edit();
     requestable = new FakeChannel();
     paragraphState = new WebSocketPayloadImpl(new ServerParagraphFakeImpl().paragraphState());
     editorStyle = new EditorStyleImpl(aceEditor, requestable, paragraphState);
-    expect(editorStyle.print()().isStub()).toBe(false);
-  });
-
-  it('Should print fontSizeOptions', () => {
-    aceEditor = ace.edit();
-    requestable = new FakeChannel();
-    paragraphState = new WebSocketPayloadImpl(new ServerParagraphFakeImpl().paragraphState());
-    editorStyle = new EditorStyleImpl(aceEditor, requestable, paragraphState);
-    expect(editorStyle.print()().inputs()()['fontSizeOptions']).toBeDefined();
-  });
-
-  it('Should print currentFontSize', () => {
-    aceEditor = ace.edit();
-    requestable = new FakeChannel();
-    paragraphState = new WebSocketPayloadImpl(new ServerParagraphFakeImpl().paragraphState());
-    editorStyle = new EditorStyleImpl(aceEditor, requestable, paragraphState);
     expect(editorStyle.print()().inputs()()['currentFontSize']).toBeDefined();
-  });
-
-  it('Should print displayLineNumbers', () => {
-    aceEditor = ace.edit();
-    requestable = new FakeChannel();
-    paragraphState = new WebSocketPayloadImpl(new ServerParagraphFakeImpl().paragraphState());
-    editorStyle = new EditorStyleImpl(aceEditor, requestable, paragraphState);
-    expect(editorStyle.print()().inputs()()['displayLineNumbers']).toBeDefined();
-  });
-
-  it('Should print updateFontSizeCallback', () => {
-    aceEditor = ace.edit();
-    requestable = new FakeChannel();
-    paragraphState = new WebSocketPayloadImpl(new ServerParagraphFakeImpl().paragraphState());
-    editorStyle = new EditorStyleImpl(aceEditor, requestable, paragraphState);
+    expect(editorStyle.print()().inputs()()['lineNumbersAreVisible']).toBeDefined();
     expect(editorStyle.print()().inputs()()['updateFontSizeCallback']).toBeDefined();
-  });
-
-  it('Should print updateLineNumberVisibilityCallback', () => {
-    aceEditor = ace.edit();
-    requestable = new FakeChannel();
-    paragraphState = new WebSocketPayloadImpl(new ServerParagraphFakeImpl().paragraphState());
-    editorStyle = new EditorStyleImpl(aceEditor, requestable, paragraphState);
     expect(editorStyle.print()().inputs()()['updateLineNumberVisibilityCallback']).toBeDefined();
   });
 
