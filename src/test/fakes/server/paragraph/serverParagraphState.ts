@@ -44,23 +44,14 @@
  * a licensee so wish it.
  */
 import {ServerOutputState} from '../output/serverOutputState';
+import {ServerEditorState} from '../editor/serverEditorState';
+import {ServerExecutionState} from '../execution/serverExecutionState';
 
 export type ServerParagraphState = {
-  dateCreated: number;
-  dateFinished: number;
-  dateStarted: number;
-  dateUpdated: number;
   id: string;
-  jobName: string;
-  progress:number;
+  title?: string;
+  colWidth: number;
   output?: ServerOutputState;
-  status: string;
-  text: string;
-  title: string;
-  user: string;
-  settings:{
-    params:object,
-    forms:object
-  }
-  config:object
+  editor: ServerEditorState;
+  execution:ServerExecutionState;
 };
