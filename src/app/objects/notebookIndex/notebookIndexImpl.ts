@@ -98,7 +98,7 @@ export class NotebookIndexImpl implements NotebookIndex {
   private handleNoteResponseEvent(webSocketResponse: WebSocketResponse): void {
     const receivedNotebookId = webSocketResponse.dataAsWebSocketPayload().stringProperty('id');
     if(receivedNotebookId === this.id()){
-      const notebook = new NotebookImpl(this, webSocketResponse.data());
+      const notebook = new NotebookImpl(this, webSocketResponse.dataAsWebSocketPayload());
       this._notebook.set(notebook);
     }
   }

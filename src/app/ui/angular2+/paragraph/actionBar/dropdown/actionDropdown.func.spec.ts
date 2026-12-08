@@ -44,7 +44,6 @@
  * a licensee so wish it.
  */
 import {ComponentFixture} from '@angular/core/testing';
-import {OutputSwitcherView} from '../../../output/switcher/outputSwitcherView';
 import {RenderNode} from '../../../../../objects/rendering/renderNode/renderNode';
 import {RenderNodeFake} from '../../../../../../test/fakes/app/renderNode/renderNodeFake';
 import {render} from '@testing-library/angular';
@@ -56,11 +55,8 @@ import {By} from '@angular/platform-browser';
 import {FakeComponent} from '../../../../../../test/fakes/app/fakeComponents/fakeComponent';
 
 describe('ActionDropdown functional test', () => {
-  let fixture: ComponentFixture<ActionDropdown>;
-  let actions: RenderNode[];
-
-  beforeEach(async () => {
-    actions = [
+  it('Should render actions', async () => {
+    const actions = [
       new RenderNodeFake(),
       new RenderNodeFake()
     ];
@@ -70,10 +66,7 @@ describe('ActionDropdown functional test', () => {
       },
       providers: [FakeComponentRegistryProvider]
     });
-    fixture = renderResult.fixture;
-  });
-
-  it('Should render actions', () => {
+    const fixture = renderResult.fixture;
     expect(fixture.debugElement.queryAll(By.directive(FakeComponent))).toHaveLength(2);
   });
 });

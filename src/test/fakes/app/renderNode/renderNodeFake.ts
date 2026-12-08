@@ -45,14 +45,23 @@
  */
 import {signal, Signal} from '@angular/core';
 import {RenderNode} from '../../../../app/objects/rendering/renderNode/renderNode';
+import {FakeComponentRegistry} from '../../fakeComponentRegistry';
 
 export class RenderNodeFake implements RenderNode {
-  componentView(): string {
-      return '';
+  private readonly _componentView:string;
+
+  constructor() {
+    this._componentView = FakeComponentRegistry.FAKE_COMPONENT;
   }
+
+  componentView(): string {
+    return this._componentView;
+  }
+
   inputs(): Signal<Record<string, unknown>> {
     return signal({});
   }
+
   isStub(): boolean {
     return false;
   }
