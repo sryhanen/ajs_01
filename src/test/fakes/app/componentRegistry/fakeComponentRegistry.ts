@@ -44,5 +44,6 @@
  * a licensee so wish it.
  */
 export enum FakeComponentRegistry {
-  FAKE_COMPONENT = 'FAKE_COMPONENT'
+  FAKE_COMPONENT = 'FAKE_COMPONENT',
+  FAKE_COMPONENT_WITH_ID = 'FAKE_COMPONENT_WITH_ID'
 }

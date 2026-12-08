@@ -46,5 +46,11 @@
 import {FakeComponent} from '../fakeComponents/fakeComponent';
 import {FakeComponentRegistry} from './fakeComponentRegistry';
 import {COMPONENT_REGISTRY} from '../../../../app/ui/angular2+/componentRegistry/componentRegistry';
+import {FakeComponentWithId} from '../fakeComponents/fakeComponentWithId';
 
-export const FakeComponentRegistryProvider = {provide: COMPONENT_REGISTRY, useValue:new Map([[FakeComponentRegistry.FAKE_COMPONENT, FakeComponent]])};
+export const FakeComponentRegistryProvider = {
+  provide: COMPONENT_REGISTRY,
+  useValue:new Map([
+    [FakeComponentRegistry.FAKE_COMPONENT, FakeComponent],
+    [FakeComponentRegistry.FAKE_COMPONENT_WITH_ID, FakeComponentWithId]
+  ])};
