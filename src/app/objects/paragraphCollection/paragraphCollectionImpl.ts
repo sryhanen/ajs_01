@@ -54,23 +54,49 @@ import {WebSocketResponse} from '../webSocket/response/webSocketResponse';
 import {RegisteredComponents} from '../../ui/angular2+/componentRegistry/registeredComponents';
 import {RenderNodeImpl} from '../rendering/renderNode/renderNodeImpl';
 import {Requestable} from '../channel/requestable';
+import {WebSocketPayload} from '../webSocket/webSocketPayload/webSocketPayload';
+import {WebSocketRequestImpl} from '../webSocket/request/webSocketRequestImpl';
+import {WebSocketRequest} from '../webSocket/request/webSocketRequest';
 
 export class ParagraphCollectionImpl implements ParagraphCollection {
   private readonly _requestable: Requestable;
-  private readonly _paragraphs: WritableSignal<Map<string,  Paragraph>>;
+  private readonly _paragraphs: WritableSignal<Map<string, Paragraph>>;
+  private readonly _paragraphsWithoutSparkParagraph: Signal<{id:string, renderNode:RenderNode}[]>;
   private readonly _renderNode: Signal<RenderNode>;
   private readonly _responseEvents:Readonly<Record<string, (webSocketResponse:WebSocketResponse) => void>>;
+  private readonly _requestEvents:Readonly<Record<string, (webSocketRequest:WebSocketRequest) => void>>;
 
-  constructor(requestable: Requestable, paragraphs: object[]) {
+  constructor(requestable: Requestable, notebookState:WebSocketPayload) {
     this._requestable = requestable;
-    this._paragraphs = this.initializedParagraphs(paragraphs);
+    this._paragraphs = signal(new Map(), {
+      equal: () => false
+    });
+    this._paragraphsWithoutSparkParagraph = computed(() => {
+      const paragraphsArray = Array.from(this._paragraphs().values());
+      paragraphsArray.shift();
+      const paragraphsInput:{id:string, renderNode:RenderNode}[] = [];
+      paragraphsArray.forEach(paragraph => {
+        paragraphsInput.push({
+          id:paragraph.id(),
+          renderNode:paragraph.print()()
+        });
+      });
+      return paragraphsInput;
+    });
+    this.initializeParagraphs(notebookState, this._paragraphs);
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.PARAGRAPH_COLLECTION_VIEW, computed(() => ({
-      paragraphs: Array.from(this._paragraphs().values()).map(paragraph => paragraph.print()()),
+      paragraphs: this._paragraphsWithoutSparkParagraph(),
+      addParagraphCallback:(index:number) => this.insertParagraphRequest(index),
     }))));
     this._responseEvents = {
       'PARAGRAPH':(webSocketResponse) => this.handleParagraphResponse(webSocketResponse),
       'PARAGRAPH_ADDED': (webSocketResponse) => this.handleParagraphAddedResponse(webSocketResponse),
       'PARAGRAPH_REMOVED': (webSocketResponse) => this.handleParagraphRemovedResponse(webSocketResponse)
+    };
+
+    this._requestEvents = {
+      'EXECUTE_PARAGRAPH': (webSocketRequest) => this.executeParagraphRequest(webSocketRequest),
+      'MOVE_PARAGRAPH': (webSocketRequest) => this.moveParagraph(webSocketRequest)
     };
   }
 
@@ -79,9 +105,10 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
   }
 
   request(json: object): void {
-    const webSocketResponse = new WebSocketResponseImpl(new WebSocketPayloadImpl(json));
-    if(webSocketResponse.operation() === 'EXECUTE_PARAGRAPH') {
-      this.executeParagraphRequest(webSocketResponse);
+    const webSocketRequest = new WebSocketRequestImpl(new WebSocketPayloadImpl(json));
+    const eventName = webSocketRequest.operation();
+    if(eventName in this._requestEvents) {
+      this._requestEvents[eventName](webSocketRequest);
     }
     else{
       this._requestable.request(json);
@@ -99,25 +126,30 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
     }
   }
 
-  private initializedParagraphs(paragraphs: object[]): WritableSignal<Map<string,  Paragraph>> {
+  private initializeParagraphs(notebookState:WebSocketPayload, paragraphs: WritableSignal<Map<string,  Paragraph>>): void {
+    const notebookParagraphs = notebookState.arrayProperty<object>('paragraphs');
     const paragraphMap = new Map<string, Paragraph>();
-    paragraphs.forEach(paragraphData => {
-      const paragraph = new ParagraphImpl(this, new WebSocketPayloadImpl(paragraphData));
+    notebookParagraphs.forEach(paragraphData => {
+      const paragraphState = new WebSocketPayloadImpl(paragraphData);
+      const paragraph = new ParagraphImpl(this, paragraphState);
       paragraphMap.set(paragraph.id(), paragraph);
     });
-    return signal(paragraphMap, {
-      equal: () => false
-    });
+    paragraphs.set(paragraphMap);
   }
 
-  private executeParagraphRequest(webSocketResponse:WebSocketResponse):void {
-    const executableParagraphId = webSocketResponse.dataAsWebSocketPayload().stringProperty('paragraphId');
-    const executableParagraph = this._paragraphs().get(executableParagraphId);
-    executableParagraph.run();
+  private executeParagraphRequest(webSocketRequest:WebSocketRequest):void {
+    const executableParagraphId = new WebSocketPayloadImpl(webSocketRequest.data()).stringProperty('paragraphId');
+    this._requestable.request({
+      op:'START_EXECUTION',
+      data:{
+        paragraphId:executableParagraphId,
+      }
+    });
   }
 
   private handleParagraphResponse(webSocketResponse:WebSocketResponse):void{
-    const paragraph = new ParagraphImpl(this, webSocketResponse.dataAsWebSocketPayload());
+    const paragraphState = webSocketResponse.dataAsWebSocketPayload();
+    const paragraph = new ParagraphImpl(this, paragraphState);
     this._paragraphs.update(paragraphs => paragraphs.set(paragraph.id(), paragraph));
   }
 
@@ -134,7 +166,7 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
   }
 
   private handleParagraphRemovedResponse(webSocketResponse:WebSocketResponse):void{
-    const paragraphId  = webSocketResponse.dataAsWebSocketPayload().stringProperty('id');
+    const paragraphId = webSocketResponse.dataAsWebSocketPayload().stringProperty('paragraphId');
     if(!this._paragraphs().has(paragraphId)){
       throw new Error(`Paragraph "${paragraphId}" does not exist.`);
     }
@@ -142,5 +174,67 @@ export class ParagraphCollectionImpl implements ParagraphCollection {
       paragraphs.delete(paragraphId);
       return paragraphs;
     });
+  }
+
+  private insertParagraphRequest(index:number) {
+    this._requestable.request({
+      op: 'INSERT_PARAGRAPH',
+      data: {index: index}
+    });
+  }
+
+  private moveParagraph(webSocketRequest:WebSocketRequest):void {
+    const requestData = new WebSocketPayloadImpl(webSocketRequest.data());
+    const paragraphId = requestData.stringProperty('paragraphId');
+    const position = requestData.stringProperty('position');
+    if(this.shouldMove(position, Array.from(this._paragraphs().values()), paragraphId)){
+      const TARGET_INDEX_RESOLVERS: Record<string, (fromIndex: number, length: number) => number> = {
+        'top': () => 1,
+        'bottom': (_fromIndex, length) => length - 1,
+        'up': (fromIndex) => fromIndex - 1,
+        'down': (fromIndex) => fromIndex + 1,
+      };
+      const targetIndexResolver = TARGET_INDEX_RESOLVERS[position];
+      let newIndex:number;
+      this._paragraphs.update((paragraphs) => {
+        const movedParagraphs = this.moveItemById(
+          Array.from(paragraphs.values()),
+          (p) => p.id(),
+          paragraphId,
+          targetIndexResolver,
+        );
+        newIndex = movedParagraphs.newIndex;
+        return new Map(movedParagraphs.items.map((p) => [p.id(), p]));
+      });
+      this._requestable.request({
+        op: 'MOVE_PARAGRAPH',
+        data: {
+          paragraphId: paragraphId,
+          index: newIndex
+        }
+      });
+    }
+  }
+
+  private shouldMove(position:string, paragraphs:Paragraph[], paragraphId:string):boolean{
+    const currentIndex = paragraphs.findIndex(p => p.id() === paragraphId);
+    return !(position === 'top' && currentIndex === 1) &&
+      !(position === 'up' && currentIndex === 1) &&
+      !(position === 'down' && currentIndex === paragraphs.length-1) &&
+      !(position === 'bottom' && currentIndex === paragraphs.length-1);
+  }
+
+  private moveItemById<T>(
+    items: readonly T[],
+    getId: (item: T) => string,
+    id: string,
+    resolveTargetIndex: (fromIndex: number, length: number) => number,
+  ): {items: T[], newIndex:number } {
+    const fromIndex = items.findIndex((item) => getId(item) === id);
+    const toIndex = Math.max(1, resolveTargetIndex(fromIndex, items.length));
+    const copy = [...items];
+    const [moved] = copy.splice(fromIndex, 1);
+    copy.splice(toIndex, 0, moved);
+    return {items:copy, newIndex:toIndex};
   }
 }

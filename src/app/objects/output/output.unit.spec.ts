@@ -50,6 +50,7 @@ import {Requestable} from '../channel/requestable';
 import {OutputType} from './outputType';
 import {RenderNode} from '../rendering/renderNode/renderNode';
 import {RegisteredComponents} from '../../ui/angular2+/componentRegistry/registeredComponents';
+import {WebSocketPayloadImpl} from '../webSocket/webSocketPayload/webSocketPayloadImpl';
 
 describe('Output unit test', () => {
   let requestable:Requestable;
@@ -57,8 +58,9 @@ describe('Output unit test', () => {
 
   beforeEach(() => {
     requestable = new FakeChannel();
-    output = new OutputImpl(requestable);
+    output = new OutputImpl(requestable, new WebSocketPayloadImpl({}));
   });
+
 
   it('Should print', () => {
     const printed = output.print()();
@@ -69,6 +71,19 @@ describe('Output unit test', () => {
     expect((inputs['outputSwitcher'] as RenderNode).isStub()).toBe(true);
     expect(inputs['output']).toBeDefined();
     expect((inputs['output'] as RenderNode).isStub()).toBe(true);
+  });
+
+  it('Should initialize output', () => {
+    output = new OutputImpl(requestable, new WebSocketPayloadImpl({
+      output:{
+        type:OutputType.text,
+        data:'',
+      }
+    }));
+    const printed = output.print()();
+    const inputs = printed.inputs()();
+    expect(inputs['output']).toBeDefined();
+    expect((inputs['output'] as RenderNode).isStub()).toBe(false);
   });
 
   it('Should request requestable', () => {
@@ -247,5 +262,45 @@ describe('Output unit test', () => {
       const loaderIsVisible = outputSwitcher.inputs()()['showLoader'];
       expect(loaderIsVisible).toBe(false);
     });
+  });
+
+  it('Should clear output', () => {
+    output = new OutputImpl(requestable, new WebSocketPayloadImpl({
+      output:{
+        type:OutputType.text,
+        data:'',
+      }
+    }));
+    const outputBeforeClear = output.print()().inputs()()['output'] as RenderNode;
+    output.clear();
+    const outputAfterClear = output.print()().inputs()()['output'] as RenderNode;
+    expect(outputBeforeClear.isStub()).toBe(false);
+    expect(outputAfterClear.isStub()).toBe(true);
+  });
+
+  it('Should clear outputSwitcher', () => {
+    output = new OutputImpl(requestable, new WebSocketPayloadImpl({
+      output:{
+        type:OutputType.text,
+        data:'',
+        isAggregated:true,
+      }
+    }));
+    const outputBeforeClear = output.print()().inputs()()['outputSwitcher'] as RenderNode;
+    output.clear();
+    const outputAfterClear = output.print()().inputs()()['outputSwitcher'] as RenderNode;
+    expect(outputBeforeClear.isStub()).toBe(false);
+    expect(outputAfterClear.isStub()).toBe(true);
+  });
+
+  it('Should send request to server on clear', () => {
+    output = new OutputImpl(requestable, new WebSocketPayloadImpl({}));
+    const requestSpy = vi.spyOn(requestable, 'request');
+    output.clear();
+    const expectedRequest = {
+      op:'CLEAR_OUTPUT',
+      data:{}
+    };
+    expect(requestSpy).toHaveBeenCalledExactlyOnceWith(expectedRequest);
   });
 });
