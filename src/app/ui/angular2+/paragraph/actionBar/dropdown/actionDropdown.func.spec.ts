@@ -53,7 +53,7 @@ import {
 } from '../../../../../../test/fakes/app/componentRegistry/fakeComponentRegistryProvider';
 import {ActionDropdown} from './actionDropdown';
 import {By} from '@angular/platform-browser';
-import {FakeComponent} from '../../../../../../test/fakes/app/componentRegistry/fakeComponent';
+import {FakeComponent} from '../../../../../../test/fakes/app/fakeComponents/fakeComponent';
 
 describe('ActionDropdown functional test', () => {
   let fixture: ComponentFixture<ActionDropdown>;

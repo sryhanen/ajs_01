@@ -51,7 +51,7 @@ import {By} from '@angular/platform-browser';
 import {RenderNodeStub} from '../../../objects/rendering/renderNode/renderNodeStub';
 import {RenderNodeFake} from '../../../../test/fakes/app/renderNode/renderNodeFake';
 import {FakeComponentRegistryProvider} from '../../../../test/fakes/app/componentRegistry/fakeComponentRegistryProvider';
-import {FakeComponent} from '../../../../test/fakes/app/componentRegistry/fakeComponent';
+import {FakeComponent} from '../../../../test/fakes/app/fakeComponents/fakeComponent';
 
 describe('RenderNodeRootView integration test', () => {
   let renderNode:RenderNode;

@@ -49,7 +49,7 @@ import {OutputSwitcherView} from './outputSwitcherView';
 import {RenderNode} from '../../../../objects/rendering/renderNode/renderNode';
 import {By} from '@angular/platform-browser';
 import {RenderNodeFake} from '../../../../../test/fakes/app/renderNode/renderNodeFake';
-import {FakeComponent} from '../../../../../test/fakes/app/componentRegistry/fakeComponent';
+import {FakeComponent} from '../../../../../test/fakes/app/fakeComponents/fakeComponent';
 import {FakeComponentRegistryProvider} from '../../../../../test/fakes/app/componentRegistry/fakeComponentRegistryProvider';
 
 describe('OutputSwitcherView functional test', () => {
