@@ -56,7 +56,10 @@ import {ActionBarView} from './actionBar/actionBarView';
     ActionBarView
   ],
   template: `
-    <div class="paragraph-box paragraph-col" [class]="widthClass()" [id]="paragraphId()">
+    <div class="paragraph-box paragraph-col"
+         role="region"
+         [class]="widthClass()"
+         [id]="paragraphId()">
       <div class="paragraph-title-container ms-auto d-flex align-items-center py-2">
         <render-node-host [renderNode]="title()"></render-node-host>
         <render-node-host [renderNode]="actions().removeParagraph()"></render-node-host>
@@ -73,13 +76,14 @@ import {ActionBarView} from './actionBar/actionBarView';
 })
 export class ParagraphView {
   width = input.required<number>();
-  widthClass = computed(() => {
-    return `col-md-${this.width()}`;
-  });
   paragraphId = input.required<string>();
   title = input.required<RenderNode>();
   editor = input.required<RenderNode>();
   actions = input.required<Actions>();
   dplLog = input.required<RenderNode>();
   output = input.required<RenderNode>();
+
+  widthClass = computed(() => {
+    return `col-md-${this.width()}`;
+  });
 }
