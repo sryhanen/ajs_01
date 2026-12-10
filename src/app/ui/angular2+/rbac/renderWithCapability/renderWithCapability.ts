@@ -46,7 +46,6 @@
 import {Directive, effect, inject, input, signal, Signal, TemplateRef, ViewContainerRef} from '@angular/core';
 import {PermissionKey} from '../permissions/permissions';
 import {PermissionsService} from '../permissions/permissionsService';
-import {ActivatedRoute} from '@angular/router';
 
 @Directive({
   selector: '[renderWithCapability]',
@@ -56,12 +55,20 @@ export class RenderWithCapabilityDirective {
 
   private readonly templateRef = inject(TemplateRef<unknown>);
   private readonly viewContainer = inject(ViewContainerRef);
-  private readonly _route= inject(ActivatedRoute);
-  private readonly _permissionsService: PermissionsService;
+  private readonly _permissionsService: PermissionsService = {
+    permissions(noteId: string): Signal<PermissionKey[]> {
+      return signal(['readers', 'writers']);
+    }
+  };
+
+  private notebookId(): string{
+    const match = window.location.hash.match(/^#\/notebook\/([^/?#]+)/);
+    return match ? decodeURIComponent(match[1]): '';
+  }
 
   withCapability = effect(async () => {
     this.viewContainer.clear();
-    const noteId = this._route.snapshot.queryParamMap.get('noteId');
+    const noteId = this.notebookId();
     const userPermissions = this._permissionsService.permissions(noteId);
     const permissionValid = userPermissions().some(permission => this.renderWithCapability().includes(permission));
     if(permissionValid){

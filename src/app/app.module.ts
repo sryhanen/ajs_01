@@ -54,7 +54,6 @@ import { provideHttpClient } from '@angular/common/http';
 import {WebSocketServiceImpl} from './objects/webSocket/service/webSocketServiceImpl';
 import {webAppRoot} from './objects/webAppRoot/webAppRootImpl';
 import {ComponentRegistryProvider} from './ui/angular2+/componentRegistry/componentRegistryProvider';
-import {provideRouter} from '@angular/router';
 
 @NgModule({
   declarations: [],
@@ -74,7 +73,6 @@ import {provideRouter} from '@angular/router';
     WebsocketMessageProvider,
     ToasterProvider,
     ComponentRegistryProvider,
-    provideRouter([])
   ]
 })
 
