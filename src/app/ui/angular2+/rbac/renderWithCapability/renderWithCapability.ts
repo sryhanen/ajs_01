@@ -46,6 +46,7 @@
 import {Directive, effect, inject, input, signal, Signal, TemplateRef, ViewContainerRef} from '@angular/core';
 import {PermissionKey} from '../permissions/permissions';
 import {PermissionsService} from '../permissions/permissionsService';
+import {URLNotebookIdImpl} from '../../../../objects/urlNotebookId/URLNotebookIdImpl';
 
 @Directive({
   selector: '[renderWithCapability]',
@@ -61,14 +62,9 @@ export class RenderWithCapabilityDirective {
     }
   };
 
-  private notebookId(): string{
-    const match = window.location.hash.match(/^#\/notebook\/([^/?#]+)/);
-    return match ? decodeURIComponent(match[1]): '';
-  }
-
   withCapability = effect(async () => {
     this.viewContainer.clear();
-    const noteId = this.notebookId();
+    const noteId = new URLNotebookIdImpl().notebookId();
     const userPermissions = this._permissionsService.permissions(noteId);
     const permissionValid = userPermissions().some(permission => this.renderWithCapability().includes(permission));
     if(permissionValid){
