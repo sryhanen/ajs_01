@@ -43,9 +43,11 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Component, computed} from '@angular/core';
+import {Component, computed, inject, OnInit} from '@angular/core';
 import {webAppRoot} from '../../../objects/webAppRoot/webAppRootImpl';
 import {RenderNodeRootView} from '../renderNodeRoot/renderNodeRootView';
+import {PermissionsServiceImpl} from '../rbac/permissions/permissionsServiceImpl';
+import {NotebookURLImpl} from '../../../objects/notebookUrl/notebookURLImpl';
 
 @Component({
   selector: 'web-app-view-port',
@@ -56,6 +58,11 @@ import {RenderNodeRootView} from '../renderNodeRoot/renderNodeRootView';
     <render-node-host [renderNode]="renderNode()"></render-node-host>
   `
 })
-export class WebAppViewPort {
+export class WebAppViewPort implements OnInit {
   protected renderNode = computed(() => webAppRoot.print()());
+  private readonly _permissionsService = inject(PermissionsServiceImpl);
+
+  async ngOnInit():Promise<void> {
+    await this._permissionsService.requestPermissions(new NotebookURLImpl(window.location).notebookId());
+  }
 }

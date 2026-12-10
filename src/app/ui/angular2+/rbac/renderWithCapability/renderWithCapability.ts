@@ -43,10 +43,10 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Directive, effect, inject, input, signal, Signal, TemplateRef, ViewContainerRef} from '@angular/core';
+import {Directive, effect, inject, input, TemplateRef, ViewContainerRef} from '@angular/core';
 import {PermissionKey} from '../permissions/permissions';
 import {PermissionsService} from '../permissions/permissionsService';
-import {NotebookURLImpl} from '../../../../objects/notebookUrl/notebookURLImpl';
+import {PermissionsServiceImpl} from '../permissions/permissionsServiceImpl';
 
 @Directive({
   selector: '[renderWithCapability]',
@@ -56,16 +56,11 @@ export class RenderWithCapabilityDirective {
 
   private readonly templateRef = inject(TemplateRef<unknown>);
   private readonly viewContainer = inject(ViewContainerRef);
-  private readonly _permissionsService: PermissionsService = {
-    permissions(noteId: string): Signal<PermissionKey[]> {
-      return signal(['readers', 'writers']);
-    }
-  };
+  private readonly _permissionsService: PermissionsService = inject(PermissionsServiceImpl);
 
   withCapability = effect(async () => {
     this.viewContainer.clear();
-    const noteId = new NotebookURLImpl(window.location).notebookId();
-    const userPermissions = this._permissionsService.permissions(noteId);
+    const userPermissions = this._permissionsService.permissions();
     const permissionValid = userPermissions().some(permission => this.renderWithCapability().includes(permission));
     if(permissionValid){
       this.viewContainer.createEmbeddedView(this.templateRef);
