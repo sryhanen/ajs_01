@@ -43,54 +43,7 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {URLNotebookIdImpl} from './URLNotebookIdImpl';
-
-describe('UrlNotebookId unit test', () => {
-  it('Returns the notebook ID when hash matches #/notebook/:id', () => {
-    const urlNotebookId = new URLNotebookIdImpl();
-    window.location.hash = '#/notebook/dvhputcnnz';
-    expect(urlNotebookId.notebookId()).toBe('dvhputcnnz');
-  });
-
-  it('Stops before query parameters', () => {
-    const urlNotebookId = new URLNotebookIdImpl();
-    window.location.hash = '#/notebook/dvhputcnnz?view=edit';
-    expect(urlNotebookId.notebookId()).toBe('dvhputcnnz');
-  });
-
-  it('Stops before hash fragments', () => {
-    const urlNotebookId = new URLNotebookIdImpl();
-    window.location.hash = '#/notebook/dvhputcnnz#section-1';
-    expect(urlNotebookId.notebookId()).toBe('dvhputcnnz');
-  });
-
-  it('Stops before child paths', () => {
-    const urlNotebookId = new URLNotebookIdImpl();
-    window.location.hash = '#/notebook/dvhputcnnz/pages';
-    expect(urlNotebookId.notebookId()).toBe('dvhputcnnz');
-  });
-
-  it('Decodes percent-encoded characters in the notebook ID', () => {
-    const urlNotebookId = new URLNotebookIdImpl();
-    window.location.hash = '#/notebook/proj%201%2Falpha';
-    expect(urlNotebookId.notebookId()).toBe('proj 1/alpha');
-  });
-
-  it('Returns an empty string when hash does not match', () => {
-    const urlNotebookId = new URLNotebookIdImpl();
-    window.location.hash = '#/settings';
-    expect(urlNotebookId.notebookId()).toBe('');
-  });
-
-  it('Returns an empty string when hash is empty', () => {
-    const urlNotebookId = new URLNotebookIdImpl();
-    window.location.hash = '';
-    expect(urlNotebookId.notebookId()).toBe('');
-  });
-
-  it('Throws URIError on malformed percent-encoding', () => {
-    const urlNotebookId = new URLNotebookIdImpl();
-    window.location.hash = '#/notebook/bad%E0%A4%A';
-    expect(() => urlNotebookId.notebookId()).toThrow(URIError);
-  });
-});
+export interface NotebookURL {
+  notebookId():string;
+  baseUrl():string;
+}

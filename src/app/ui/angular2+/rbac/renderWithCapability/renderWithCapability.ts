@@ -46,7 +46,7 @@
 import {Directive, effect, inject, input, signal, Signal, TemplateRef, ViewContainerRef} from '@angular/core';
 import {PermissionKey} from '../permissions/permissions';
 import {PermissionsService} from '../permissions/permissionsService';
-import {URLNotebookIdImpl} from '../../../../objects/urlNotebookId/URLNotebookIdImpl';
+import {NotebookURLImpl} from '../../../../objects/notebookUrl/notebookURLImpl';
 
 @Directive({
   selector: '[renderWithCapability]',
@@ -64,7 +64,7 @@ export class RenderWithCapabilityDirective {
 
   withCapability = effect(async () => {
     this.viewContainer.clear();
-    const noteId = new URLNotebookIdImpl().notebookId();
+    const noteId = new NotebookURLImpl(window.location).notebookId();
     const userPermissions = this._permissionsService.permissions(noteId);
     const permissionValid = userPermissions().some(permission => this.renderWithCapability().includes(permission));
     if(permissionValid){

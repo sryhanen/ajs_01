@@ -43,11 +43,25 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {URLNotebookId} from './URLNotebookId';
+import {NotebookURL} from './notebookURL';
 
-export class URLNotebookIdImpl implements URLNotebookId {
+export class NotebookURLImpl implements NotebookURL {
+  private readonly _location: Location;
+
+  constructor(location: Location) {
+    this._location = location;
+  }
+
   notebookId(): string {
-    const match = window.location.hash.match(/^#\/notebook\/([^/?#]+)/);
+    const match = this._location.hash.match(/^#\/notebook\/([^/?#]+)/);
     return match? decodeURIComponent(match[1]): '';
+  }
+
+  baseUrl(): string {
+    const protocol = this._location.protocol;
+    const hostName = this._location.hostname;
+    const port = this._location.port;
+    const pathName = this._location.pathname;
+    return `${protocol}//${hostName}:${port}${pathName}`;
   }
 }
