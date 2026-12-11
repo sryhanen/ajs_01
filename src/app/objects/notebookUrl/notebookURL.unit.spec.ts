@@ -95,24 +95,4 @@ describe('NotebookURL unit test', () => {
       expect(() => urlNotebookId.notebookId()).toThrow(URIError);
     });
   });
-
-  describe('baseUrl method', () => {
-    it('builds the base URL from protocol, hostname, port, and pathname', () => {
-      window.location.protocol = 'http:';
-      window.location.hostname = 'localhost';
-      window.location.port = '9000';
-      window.location.pathname = '/';
-      const urlNotebookId = new NotebookURLImpl(window.location);
-      expect(urlNotebookId.baseUrl()).toBe('http://localhost:9000/');
-    });
-
-    it('includes a non-root pathname', () => {
-      window.location.protocol = 'http:';
-      window.location.hostname = 'notebook.example.com';
-      window.location.port = '8443';
-      window.location.pathname = '/app/subpath';
-      const urlNotebookId = new NotebookURLImpl(window.location);
-      expect(urlNotebookId.baseUrl()).toBe('https://notebook.example.com:8443/app/subpath');
-    });
-  });
 });

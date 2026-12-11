@@ -45,5 +45,4 @@
  */
 export interface NotebookURL {
   notebookId():string;
-  baseUrl():string;
 }

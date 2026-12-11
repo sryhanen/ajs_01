@@ -56,12 +56,4 @@ export class NotebookURLImpl implements NotebookURL {
     const match = this._location.hash.match(/^#\/notebook\/([^/?#]+)/);
     return match? decodeURIComponent(match[1]): '';
   }
-
-  baseUrl(): string {
-    const protocol = this._location.protocol;
-    const hostName = this._location.hostname;
-    const port = this._location.port;
-    const pathName = this._location.pathname;
-    return `${protocol}//${hostName}:${port}${pathName}`;
-  }
 }
