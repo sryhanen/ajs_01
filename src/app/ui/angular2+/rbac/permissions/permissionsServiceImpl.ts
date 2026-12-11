@@ -47,7 +47,7 @@ import {PermissionsService} from './permissionsService';
 import {inject, Injectable, signal, Signal, WritableSignal} from '@angular/core';
 import {PermissionKey} from './permissions';
 import {AuthenticationServiceImpl} from '../../../../shared/services/authenticationServiceImpl';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpResponse} from '@angular/common/http';
 import {AuthenticationService} from '../../../../shared/services/authenticationService';
 import {lastValueFrom} from 'rxjs';
 
@@ -60,10 +60,10 @@ export class PermissionsServiceImpl implements PermissionsService {
   async requestPermissions(noteId: string): Promise<void> {
     const url = `/api/notebook/${noteId}/permissions`;
     const principal = this._authenticationService.authentication().ticket().principal;
-    const request = this._http.get<Record<PermissionKey, string[]>>(url);
+    const request = this._http.get<HttpResponse<Record<PermissionKey, string[]>>>(url);
     return await lastValueFrom(request).then(
       (response) => {
-        Object.entries(response).forEach(([role, users]) => {
+        Object.entries(response.body).forEach(([role, users]) => {
           if(users.includes(principal)){
             this._permissions.update(permissions => {
               permissions.push(role as PermissionKey);
