@@ -49,10 +49,10 @@ import {PermissionsService} from '../permissions/permissionsService';
 import {PermissionsServiceImpl} from '../permissions/permissionsServiceImpl';
 
 @Directive({
-  selector: '[renderWithCapability]',
+  selector: '[renderWithPermissions]',
 })
-export class RenderWithCapabilityDirective {
-  renderWithCapability = input.required<PermissionKey[]>();
+export class RenderWithPermissionsDirective {
+  renderWithPermissions = input.required<PermissionKey[]>();
 
   private readonly templateRef = inject(TemplateRef<unknown>);
   private readonly viewContainer = inject(ViewContainerRef);
@@ -61,7 +61,7 @@ export class RenderWithCapabilityDirective {
   withCapability = effect(async () => {
     this.viewContainer.clear();
     const userPermissions = this._permissionsService.permissions();
-    const permissionValid = userPermissions().some(permission => this.renderWithCapability().includes(permission));
+    const permissionValid = userPermissions().some(permission => this.renderWithPermissions().includes(permission));
     if(permissionValid){
       this.viewContainer.createEmbeddedView(this.templateRef);
     }

@@ -48,14 +48,14 @@ import {RenderNode} from '../../../objects/rendering/renderNode/renderNode';
 import {RenderNodeRootView} from '../renderNodeRoot/renderNodeRootView';
 import {Actions} from '../../../objects/paragraph/actions/actions';
 import {ActionBarView} from './actionBar/actionBarView';
-import {RenderWithCapabilityDirective} from '../rbac/renderWithCapability/renderWithCapability';
+import {RenderWithPermissionsDirective} from '../rbac/renderWithPermissions/renderWithPermission';
 
 @Component({
   selector: 'paragraph',
   imports: [
     RenderNodeRootView,
     ActionBarView,
-    RenderWithCapabilityDirective
+    RenderWithPermissionsDirective,
   ],
   template: `
     <div class="paragraph-box paragraph-col"
@@ -67,7 +67,7 @@ import {RenderWithCapabilityDirective} from '../rbac/renderWithCapability/render
         <render-node-host [renderNode]="actions().removeParagraph()"></render-node-host>
         <p class="paragraph-id ms-auto">ID: {{paragraphId()}}</p>
       </div>
-      <render-node-host *renderWithCapability="['writers', 'owners']" [renderNode]="editor()"></render-node-host>
+      <render-node-host *renderWithPermissions="['writers', 'owners']" [renderNode]="editor()"></render-node-host>
       <action-bar [actions]="actions()">
         <ng-content></ng-content>
       </action-bar>
