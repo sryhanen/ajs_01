@@ -64,7 +64,7 @@ import {RenderWithPermissionsDirective} from '../rbac/renderWithPermissions/rend
          [id]="paragraphId()">
       <div class="paragraph-title-container ms-auto d-flex align-items-center py-2">
         <render-node-host [renderNode]="title()"></render-node-host>
-        <render-node-host [renderNode]="actions().removeParagraph()"></render-node-host>
+        <render-node-host  *renderWithPermissions="['writers', 'owners']"  [renderNode]="actions().removeParagraph()"></render-node-host>
         <p class="paragraph-id ms-auto">ID: {{paragraphId()}}</p>
       </div>
       <render-node-host *renderWithPermissions="['writers', 'owners']" [renderNode]="editor()"></render-node-host>

@@ -46,24 +46,26 @@
 import {Component, ElementRef, input, model, ModelSignal, OnDestroy, ViewChild} from '@angular/core';
 import {Modal} from 'bootstrap';
 import {FormsModule} from '@angular/forms';
+import {RenderWithPermissionsDirective} from '../../rbac/renderWithPermissions/renderWithPermission';
 
 @Component({
   selector: 'editable-title',
   imports: [
-    FormsModule
+    FormsModule,
+    RenderWithPermissionsDirective
   ],
   template: `
     <div class="d-flex align-items-center">
       <h3 class="paragraph-title">
         {{ titleText() !== '' ? titleText() : 'Untitled' }}
       </h3>
-      <button class="btn btn-link-secondary btn-sm ms-2" (click)="openEditTitleView()">
+      <button *renderWithPermissions="['writers', 'owners']" class="btn btn-link-secondary btn-sm ms-2" (click)="openEditTitleView()">
         <i class="fa-solid fa-pen-to-square"
            title="Edit title">
         </i>
       </button>
     </div>
-    <div #editTitleView class="modal" tabindex="-1">
+    <div *renderWithPermissions="['writers', 'owners']" #editTitleView class="modal" tabindex="-1">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
