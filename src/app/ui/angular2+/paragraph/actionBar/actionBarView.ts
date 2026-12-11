@@ -47,19 +47,21 @@ import {Component, input} from '@angular/core';
 import {RenderNodeRootView} from '../../renderNodeRoot/renderNodeRootView';
 import {Actions} from '../../../../objects/paragraph/actions/actions';
 import {ActionDropdown} from './dropdown/actionDropdown';
+import {RenderWithPermissionsDirective} from '../../rbac/renderWithPermissions/renderWithPermission';
 
 @Component({
   selector: 'action-bar',
   imports: [
     RenderNodeRootView,
     ActionDropdown,
+    RenderWithPermissionsDirective,
   ],
   template: `
     <div class="controls-container d-flex align-items-center">
       <div class="controls">
-        <render-node-host [renderNode]="actions().executor()()"></render-node-host>
-        <render-node-host [renderNode]="actions().clearOutput()"></render-node-host>
-        <render-node-host [renderNode]="actions().copyParagraph()"></render-node-host>
+        <render-node-host *renderWithPermissions="['runners', 'writers', 'owners']" [renderNode]="actions().executor()()"></render-node-host>
+        <render-node-host *renderWithPermissions="['runners', 'writers', 'owners']"  [renderNode]="actions().clearOutput()"></render-node-host>
+        <render-node-host *renderWithPermissions="['runners', 'writers', 'owners']"  [renderNode]="actions().copyParagraph()"></render-node-host>
         <render-node-host [renderNode]="actions().paragraphLink()"></render-node-host>
       </div>
       <div class="ms-auto d-flex align-items-center">
@@ -70,7 +72,7 @@ import {ActionDropdown} from './dropdown/actionDropdown';
         actions().selectWidth(),
         actions().moveParagraph()
       ];
-      <action-dropdown [actions]="actionDropDownActions"></action-dropdown>
+      <action-dropdown *renderWithPermissions="['runners', 'writers', 'owners']"  [actions]="actionDropDownActions"></action-dropdown>
     </div>
   `
 })
