@@ -48,6 +48,8 @@ import {webAppRoot} from '../../../objects/webAppRoot/webAppRootImpl';
 import {RenderNodeRootView} from '../renderNodeRoot/renderNodeRootView';
 import {PermissionsServiceImpl} from '../rbac/permissions/permissionsServiceImpl';
 import {NotebookURLImpl} from '../../../objects/notebookUrl/notebookURLImpl';
+import {AuthenticationServiceImpl} from '../../../shared/services/authenticationServiceImpl';
+import {AuthenticationService} from '../../../shared/services/authenticationService';
 
 @Component({
   selector: 'web-app-view-port',
@@ -61,8 +63,11 @@ import {NotebookURLImpl} from '../../../objects/notebookUrl/notebookURLImpl';
 export class WebAppViewPort implements OnInit {
   protected renderNode = computed(() => webAppRoot.print()());
   private readonly _permissionsService = inject(PermissionsServiceImpl);
+  private _authenticationService:AuthenticationService = inject(AuthenticationServiceImpl);
 
   async ngOnInit():Promise<void> {
-    await this._permissionsService.requestPermissions(new NotebookURLImpl(window.location).notebookId());
+    const principal = this._authenticationService.authentication().ticket().principal;
+    const notebookId = new NotebookURLImpl(window.location).notebookId();
+    await this._permissionsService.requestPermissions(notebookId, principal);
   }
 }

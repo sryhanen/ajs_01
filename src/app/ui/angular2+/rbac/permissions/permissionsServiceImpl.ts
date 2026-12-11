@@ -46,20 +46,16 @@
 import {PermissionsService} from './permissionsService';
 import {inject, Injectable, signal, Signal, WritableSignal} from '@angular/core';
 import {PermissionKey} from './permissions';
-import {AuthenticationServiceImpl} from '../../../../shared/services/authenticationServiceImpl';
 import {HttpClient, HttpResponse} from '@angular/common/http';
-import {AuthenticationService} from '../../../../shared/services/authenticationService';
 import {lastValueFrom} from 'rxjs';
 
 @Injectable({providedIn: 'root'})
 export class PermissionsServiceImpl implements PermissionsService {
   private _http:HttpClient = inject(HttpClient);
-  private _authenticationService:AuthenticationService = inject(AuthenticationServiceImpl);
   private readonly _permissions: WritableSignal<PermissionKey[]> = signal([]);
 
-  async requestPermissions(noteId: string): Promise<void> {
-    const url = `/api/notebook/${noteId}/permissions`;
-    const principal = this._authenticationService.authentication().ticket().principal;
+  async requestPermissions(noteId: string, principal:string): Promise<void> {
+    const url = `/api/notebook/${encodeURI(noteId)}/permissions`;
     const request = this._http.get<HttpResponse<Record<PermissionKey, string[]>>>(url);
     return await lastValueFrom(request).then(
       (response) => {

@@ -47,6 +47,6 @@ import {Signal} from '@angular/core';
 import {PermissionKey} from './permissions';
 
 export interface PermissionsService {
-  requestPermissions(noteId:string):Promise<void>;
+  requestPermissions(noteId:string, principal:string):Promise<void>;
   permissions():Signal<PermissionKey[]>;
 }
