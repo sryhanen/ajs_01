@@ -47,21 +47,23 @@ import {Component, input} from '@angular/core';
 import {RenderNode} from '../../../objects/rendering/renderNode/renderNode';
 import {RenderNodeRootView} from '../renderNodeRoot/renderNodeRootView';
 import {InsertParagraphView} from './insertParagraph/insertParagraphView';
+import {RenderWithPermissionsDirective} from '../rbac/renderWithPermissions/renderWithPermission';
 
 @Component({
   selector: 'paragraph-collection',
   imports: [
     RenderNodeRootView,
     InsertParagraphView,
+    RenderWithPermissionsDirective,
   ],
   template: `
     @let paragraphsSize = paragraphs().length;
     @for(paragraph of paragraphs(); track paragraph.id){
       @let index = $index+1;
-      <insert-paragraph [addParagraphCallback]="addParagraphCallback()" [index]="index"></insert-paragraph>
+      <insert-paragraph *renderWithPermissions="['writers', 'owners']" [addParagraphCallback]="addParagraphCallback()" [index]="index"></insert-paragraph>
       <render-node-host [renderNode]="paragraph.renderNode"></render-node-host>
     }
-    <insert-paragraph [addParagraphCallback]="addParagraphCallback()" [index]="paragraphsSize+1"></insert-paragraph>
+    <insert-paragraph *renderWithPermissions="['writers', 'owners']" [addParagraphCallback]="addParagraphCallback()" [index]="paragraphsSize+1"></insert-paragraph>
   `
 })
 export class ParagraphCollectionView {
