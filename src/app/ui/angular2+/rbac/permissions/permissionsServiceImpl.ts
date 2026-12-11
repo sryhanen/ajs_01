@@ -58,7 +58,7 @@ export class PermissionsServiceImpl implements PermissionsService {
   private readonly _permissions: WritableSignal<PermissionKey[]> = signal([]);
 
   async requestPermissions(noteId: string): Promise<void> {
-    const url = `api/notebook/${noteId}/permissions`;
+    const url = `/api/notebook/${noteId}/permissions`;
     const principal = this._authenticationService.authentication().ticket().principal;
     const request = this._http.get<Record<PermissionKey, string[]>>(url);
     return await lastValueFrom(request).then(

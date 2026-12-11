@@ -69,7 +69,24 @@ export default class RouterFactory {
     this.securityTicket();
     this.login();
     this.version();
+    this.permissions();
     return this._router;
+  }
+
+  private permissions(){
+    this._router.get('/api/notebook/:notebookId/permissions', this.isAuthenticated, (req: Request, res: Response) => {
+      const response = {
+        status: 'OK',
+        message: '',
+        body: {
+          owners:['basicUser', 'adminUser'],
+          readers:['basicUser', 'adminUser'],
+          writers:['basicUser', 'adminUser'],
+          runners:['basicUser', 'adminUser']
+        },
+      };
+      res.status(200).json(response);
+    });
   }
 
   private securityTicket(){
