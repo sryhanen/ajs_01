@@ -49,6 +49,6 @@ export type ServerNotebookState = {
   id: string;
   name:string;
   path:string;
-  config: object;
+  config: {isZeppelinNotebookCronEnable: boolean, bodyClassName:string};
   paragraphs: ServerParagraphState[];
 };

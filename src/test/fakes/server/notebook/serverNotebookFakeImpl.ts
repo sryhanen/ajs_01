@@ -59,7 +59,7 @@ export class ServerNotebookFakeImpl implements ServerNotebookFake {
 
   notebookState():ServerNotebookState{
     const path = `/${this._name.id()}`;
-    const config = {isZeppelinNotebookCronEnable: true};
+    const config = {isZeppelinNotebookCronEnable: true, bodyClassName:'default-mode'};
     return {
       id: this._id.id(),
       name: this._name.id(),
