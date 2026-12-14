@@ -75,6 +75,9 @@ import {RemoveParagraphView} from '../paragraph/actions/removeParagraph/removePa
 import {TogglerView} from '../paragraph/execution/toggler/togglerView';
 import {WidthSelectView} from '../paragraph/actions/widthSelect/widthSelectView';
 import {MoveParagraphView} from '../paragraph/actions/moveParagraph/moveParagraphView';
+import {ReportNotebookView} from '../reportMode/notebook/reportNotebookView';
+import {ReportParagraphCollectionView} from '../reportMode/paragraphCollection/reportParagraphCollectionView';
+import {ReportParagraphView} from '../reportMode/paragraph/reportParagraphView';
 
 export const ComponentRegistryProvider: Provider = {
   provide: COMPONENT_REGISTRY,
@@ -107,6 +110,9 @@ export const ComponentRegistryProvider: Provider = {
     [RegisteredComponents.REMOVE_PARAGRAPH_VIEW, RemoveParagraphView],
     [RegisteredComponents.TOGGLER_VIEW, TogglerView],
     [RegisteredComponents.WIDTH_SELECT_VIEW, WidthSelectView],
-    [RegisteredComponents.MOVE_PARAGRAPH_VIEW, MoveParagraphView]
+    [RegisteredComponents.MOVE_PARAGRAPH_VIEW, MoveParagraphView],
+    [RegisteredComponents.REPORT_NOTEBOOK_VIEW, ReportNotebookView],
+    [RegisteredComponents.REPORT_PARAGRAPH_COLLECTION_VIEW, ReportParagraphCollectionView],
+    [RegisteredComponents.REPORT_PARAGRAPH_VIEW, ReportParagraphView],
   ])
 };
