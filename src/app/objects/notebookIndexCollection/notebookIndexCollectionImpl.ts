@@ -93,7 +93,7 @@ export class NotebookIndexCollectionImpl implements NotebookIndexCollection{
       return notebookIndices;
     });
     notebookIndicesPayload.forEach(notebookIndexPayload => {
-      const notebookIndex = new NotebookIndexImpl(this, notebookIndexPayload);
+      const notebookIndex = new NotebookIndexImpl(this, new WebSocketPayloadImpl(notebookIndexPayload));
       this._notebookIndices.update(notebookIndices => notebookIndices.set(notebookIndex.id(), notebookIndex));
     });
   }

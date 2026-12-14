@@ -46,7 +46,6 @@
 import {computed, signal, Signal, WritableSignal} from '@angular/core';
 import {RenderNode} from '../rendering/renderNode/renderNode';
 import {NotebookIndex} from './notebookIndex';
-import {RenderNodeStub} from '../rendering/renderNode/renderNodeStub';
 import {Notebook} from '../notebook/notebook';
 import {RenderNodeImpl} from '../rendering/renderNode/renderNodeImpl';
 import {RegisteredComponents} from '../../ui/angular2+/componentRegistry/registeredComponents';
@@ -57,20 +56,54 @@ import {WebSocketPayload} from '../webSocket/webSocketPayload/webSocketPayload';
 import {WebSocketResponseImpl} from '../webSocket/response/webSocketResponseImpl';
 import {WebSocketResponse} from '../webSocket/response/webSocketResponse';
 import {NotebookImpl} from '../notebook/notebookImpl';
+import {ReportNotebook} from '../reportMode/notebook/reportNotebook';
+import {WebSocketResponseFilter} from '../webSocket/response/webSocketResponseFilter/webSocketResponseFilter';
+import {
+  WebSocketResponsePropertyEqualsFilter
+} from '../webSocket/response/webSocketResponseFilter/webSocketResponsePropertyEqualsFilter';
+import {RenderNodeStub} from '../rendering/renderNode/renderNodeStub';
 
 export class NotebookIndexImpl implements NotebookIndex {
   private readonly _channel: Channel;
-  private readonly _notebookIndexData:WebSocketPayload;
+  private readonly _notebookIndexState:WebSocketPayload;
   private readonly _renderNode: Signal<RenderNode>;
   private readonly _notebook: WritableSignal<Notebook>;
+  private readonly _reportNotebook: WritableSignal<Notebook>;
+  private readonly _printedNotebook:Signal<RenderNode>;
+  private readonly _responseEvents:Readonly<Record<string, (webSocketResponse:WebSocketResponse) => void>>;
+  private readonly _noteIdFilter:WebSocketResponseFilter;
+  private readonly _notebookMode:WritableSignal<string>;
 
-  constructor(channel: Channel, notebookIndexData:object) {
+  constructor(channel: Channel,
+              notebookIndexState:WebSocketPayload,
+              notebook:Notebook = new NotebookStub()
+  ) {
     this._channel = channel;
-    this._notebookIndexData = new WebSocketPayloadImpl(notebookIndexData);
-    this._notebook = signal(new NotebookStub());
+    this._notebookIndexState = notebookIndexState;
+    this._notebook = signal(notebook);
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.NOTEBOOK_INDEX_VIEW, computed(() => ({
-      notebook: this._notebook().isStub() ? new RenderNodeStub() : this._notebook().print()()
+      notebook: this._printedNotebook()
     }))));
+    this._responseEvents = {
+      'NOTE': (webSocketResponse:WebSocketResponse) => this.noteEvent(webSocketResponse),
+      'NOTE_UPDATED': (webSocketResponse:WebSocketResponse) => this.noteUpdatedEvent(webSocketResponse),
+    };
+    this._noteIdFilter = new WebSocketResponsePropertyEqualsFilter('noteId', this.id());
+    this._notebookMode = signal('default-mode');
+    this._reportNotebook = signal(new NotebookStub());
+    this._printedNotebook = computed(() => {
+      let printed:RenderNode;
+      if(this._notebookMode() === 'default-mode' && !this._notebook().isStub()){
+        printed = this._notebook().print()();
+      }
+      else if(this._notebookMode() === 'report-mode' && !this._reportNotebook().isStub()){
+        printed = this._reportNotebook().print()();
+      }
+      else{
+        printed = new RenderNodeStub();
+      }
+      return printed;
+    });
   }
 
   request(json: object): void {
@@ -79,27 +112,41 @@ export class NotebookIndexImpl implements NotebookIndex {
 
   response(json: object): void {
     const webSocketResponse = new WebSocketResponseImpl(new WebSocketPayloadImpl(json));
-    if(webSocketResponse.operation() === 'NOTE'){
-      this.handleNoteResponseEvent(webSocketResponse);
-    }
-    else if(!this._notebook().isStub()){
-      this._notebook().response(json);
+    const filteredResponse = this._noteIdFilter.filterResponse(webSocketResponse);
+    if(!filteredResponse.isStub()){
+      const eventName = filteredResponse.operation();
+      if(eventName in this._responseEvents) {
+        this._responseEvents[eventName](filteredResponse);
+      }
+      else if(!this._notebook().isStub()){
+        this._notebook().response(json);
+      }
     }
   }
 
   id():string {
-    return this._notebookIndexData.stringProperty('id');
+    return this._notebookIndexState.stringProperty('id');
   }
 
   print(): Signal<RenderNode> {
     return this._renderNode;
   }
 
-  private handleNoteResponseEvent(webSocketResponse: WebSocketResponse): void {
-    const receivedNotebookId = webSocketResponse.dataAsWebSocketPayload().stringProperty('id');
-    if(receivedNotebookId === this.id()){
-      const notebook = new NotebookImpl(this, webSocketResponse.dataAsWebSocketPayload());
-      this._notebook.set(notebook);
-    }
+  private noteEvent(webSocketResponse: WebSocketResponse): void {
+    const notebookState = webSocketResponse.dataAsWebSocketPayload();
+    const notebook = new NotebookImpl(this, notebookState);
+    this._notebook.set(notebook);
+    const reportNotebook = new ReportNotebook(notebook);
+    this._reportNotebook.set(reportNotebook);
+    this.updateNotebookMode(notebookState);
+  }
+
+  private noteUpdatedEvent(webSocketResponse: WebSocketResponse): void {
+    this.updateNotebookMode(webSocketResponse.dataAsWebSocketPayload());
+  }
+
+  private updateNotebookMode(notebookState: WebSocketPayload): void {
+    const mode = notebookState.objectPropertyAsPayload('config').stringProperty('bodyClassName');
+    this._notebookMode.set(mode);
   }
 }
