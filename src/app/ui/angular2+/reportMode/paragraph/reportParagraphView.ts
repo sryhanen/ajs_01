@@ -43,15 +43,17 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Component, computed, input} from '@angular/core';
+import {Component, computed, input, OnInit} from '@angular/core';
 import {RenderNode} from '../../../../objects/rendering/renderNode/renderNode';
 import {RenderNodeRootView} from '../../renderNodeRoot/renderNodeRootView';
 import {Actions} from '../../../../objects/paragraph/actions/actions';
+import {ReportParagraphActionsView} from './actions/reportParagraphActionsView';
 
 @Component({
   selector: 'paragraph',
   imports: [
     RenderNodeRootView,
+    ReportParagraphActionsView,
   ],
   template: `
     <div class="paragraph-box paragraph-col"
@@ -59,12 +61,13 @@ import {Actions} from '../../../../objects/paragraph/actions/actions';
          [class]="widthClass()"
          [id]="paragraphId()">
       <render-node-host [renderNode]="title()"></render-node-host>
+      <report-paragraph-actions [actions]="actions()"></report-paragraph-actions>
       <render-node-host [renderNode]="dplLog()"></render-node-host>
       <render-node-host [renderNode]="output()"></render-node-host>
     </div>
   `
 })
-export class ReportParagraphView {
+export class ReportParagraphView{
   paragraphId = input.required<string>();
   width = input.required<number>();
   title = input.required<RenderNode>();
