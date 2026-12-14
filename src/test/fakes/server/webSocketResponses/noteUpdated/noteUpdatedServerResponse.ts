@@ -47,9 +47,9 @@ import {WebSocketServerResponse} from '../webSocketServerResponse';
 import {ServerNotebookState} from '../../notebook/serverNotebookState';
 
 export class NoteUpdatedServerResponse implements WebSocketServerResponse {
-  private readonly _notebook:ServerNotebookState;
+  private readonly _notebook:Pick<ServerNotebookState, 'id' | 'name' | 'config'>;
 
-  constructor(notebook:ServerNotebookState) {
+  constructor(notebook:Pick<ServerNotebookState, 'id' | 'name' | 'config'>) {
     this._notebook = notebook;
   }
 
