@@ -59,7 +59,7 @@ describe('AngularFormat unit test', () => {
     const printed = angularFormat.print()();
     const inputs = printed.inputs()();
     expect(printed.isStub()).toBe(false);
-    expect(inputs['angularTemplate']).toEqual('');
+    expect(inputs['template']).toEqual('');
     expect(inputs['angularObjects']).toEqual([]);
     expect(inputs['requestable']).toBeDefined();
   });
@@ -83,6 +83,6 @@ describe('AngularFormat unit test', () => {
     angularFormat.render(angularTemplate);
     const printed = angularFormat.print()();
     const inputs = printed.inputs()();
-    expect(inputs['angularTemplate']).toEqual(angularTemplate);
+    expect(inputs['template']).toEqual(angularTemplate);
   });
 });
