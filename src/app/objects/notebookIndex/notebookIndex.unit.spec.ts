@@ -141,6 +141,24 @@ describe('NotebookIndex', () => {
     expect(notebook.componentView()).toEqual(RegisteredComponents.REPORT_NOTEBOOK_VIEW);
   });
 
+  it('Should not render default note after NOTE response if id does not match', () => {
+    const notebookId = 'notebookId';
+    const id = new IdFakeImpl(notebookId);
+    const mode = 'default-mode';
+    const serverNotebookState = new ServerNotebookFakeWithMode(new ServerNotebookFakeImpl(id), mode);
+    const notebookState = new WebSocketPayloadImpl(serverNotebookState.notebookState());
+    const channel = new FakeChannel();
+    const notebookIndex = new NotebookIndexImpl(channel, notebookState);
+    const wrongId = 'wrong-notebookId';
+    const responseId = new IdFakeImpl(wrongId);
+    const serverNotebookStateWithWrongId = new ServerNotebookFakeWithMode(new ServerNotebookFakeImpl(responseId ), mode);
+    const response = new NoteServerResponse(serverNotebookStateWithWrongId.notebookState());
+    notebookIndex.response(response.toObject());
+    const inputs = notebookIndex.print()().inputs()();
+    const notebook = inputs['notebook'] as RenderNode;
+    expect(notebook.isStub()).toBe(true);
+  });
+
   it('Should have report note after NOTE_UPDATED response', () => {
     const channel = new FakeChannel();
     const notebookId = 'notebookId';

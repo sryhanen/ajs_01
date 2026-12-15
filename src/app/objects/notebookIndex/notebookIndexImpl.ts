@@ -133,12 +133,15 @@ export class NotebookIndexImpl implements NotebookIndex {
   }
 
   private noteEvent(webSocketResponse: WebSocketResponse): void {
-    const notebookState = webSocketResponse.dataAsWebSocketPayload();
-    const notebook = new NotebookImpl(this, notebookState);
-    this._notebook.set(notebook);
-    const reportNotebook = new ReportNotebook(notebook);
-    this._reportNotebook.set(reportNotebook);
-    this.updateNotebookMode(notebookState);
+    const notebookId = webSocketResponse.dataAsWebSocketPayload().stringProperty('id');
+    if(notebookId === this.id()){
+      const notebookState = webSocketResponse.dataAsWebSocketPayload();
+      const notebook = new NotebookImpl(this, notebookState);
+      this._notebook.set(notebook);
+      const reportNotebook = new ReportNotebook(notebook);
+      this._reportNotebook.set(reportNotebook);
+      this.updateNotebookMode(notebookState);
+    }
   }
 
   private noteUpdatedEvent(webSocketResponse: WebSocketResponse): void {
