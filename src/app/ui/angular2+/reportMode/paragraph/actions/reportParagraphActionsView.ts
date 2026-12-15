@@ -54,24 +54,31 @@ import {RenderNodeRootView} from '../../../renderNodeRoot/renderNodeRootView';
     RenderNodeRootView
   ],
   template: `
-    <button
-      data-bs-toggle="dropdown"
-      class="btn btn-link btn-sm">
-      <i class="fa-solid fa-ellipsis-vertical"></i>
-    </button>
-    <div class="dropdown-menu w-auto">
-      <render-node-host [renderNode]="actions().executor()()"></render-node-host>
-      <render-node-host [renderNode]="actions().toggleParagraphExecution()"></render-node-host>
-      <hr>
-      <render-node-host [renderNode]="actions().selectWidth()"></render-node-host>
-      <hr>
-      <render-node-host [renderNode]="actions().moveParagraph()"></render-node-host>
-      <hr>
-      <render-node-host [renderNode]="actions().removeParagraph()"></render-node-host>
+    <div class="dropdown">
+      <button
+        data-bs-toggle="dropdown"
+        class="btn btn-link btn-sm">
+        <i class="fa-solid fa-ellipsis-vertical"></i>
+      </button>
+      <div class="dropdown-menu w-auto">
+        <div class="d-inline-flex align-items-center btn-link-secondary">
+          <render-node-host [renderNode]="actions().executor()()"></render-node-host>
+          <p class="mb-0 fw-bolder">Run paragraph</p>
+        </div>
+        <render-node-host [renderNode]="actions().toggleParagraphExecution()"></render-node-host>
+        <hr>
+        <render-node-host [renderNode]="actions().selectWidth()"></render-node-host>
+        <hr>
+        <render-node-host [renderNode]="actions().moveParagraph()"></render-node-host>
+        <hr>
+        <div class="d-inline-flex align-items-center btn-link-secondary">
+          <render-node-host [renderNode]="actions().removeParagraph()"></render-node-host>
+          <p class="mb-0 fw-bolder">Delete paragraph</p>
+        </div>
+      </div>
     </div>
   `
 })
 export class ReportParagraphActionsView {
   actions = input.required<Actions>();
-
 }

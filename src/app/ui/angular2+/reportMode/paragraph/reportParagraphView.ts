@@ -60,8 +60,12 @@ import {ReportParagraphActionsView} from './actions/reportParagraphActionsView';
          role="region"
          [class]="widthClass()"
          [id]="paragraphId()">
-      <render-node-host [renderNode]="title()"></render-node-host>
-      <report-paragraph-actions [actions]="actions()"></report-paragraph-actions>
+      <div class="controls-container d-flex align-items-center">
+        <render-node-host [renderNode]="title()"></render-node-host>
+        <div class="ms-auto d-flex align-items-center">
+            <report-paragraph-actions [actions]="actions()"></report-paragraph-actions>
+        </div>
+      </div>
       <render-node-host [renderNode]="dplLog()"></render-node-host>
       <render-node-host [renderNode]="output()"></render-node-host>
     </div>
