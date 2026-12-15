@@ -70,11 +70,6 @@ import {RenderNodeRootView} from '../../../renderNodeRoot/renderNodeRootView';
         <render-node-host [renderNode]="actions().selectWidth()"></render-node-host>
         <hr>
         <render-node-host [renderNode]="actions().moveParagraph()"></render-node-host>
-        <hr>
-        <div class="d-inline-flex align-items-center btn-link-secondary">
-          <render-node-host [renderNode]="actions().removeParagraph()"></render-node-host>
-          <p class="mb-0 fw-bolder">Delete paragraph</p>
-        </div>
       </div>
     </div>
   `

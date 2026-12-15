@@ -62,6 +62,7 @@ import {ReportParagraphActionsView} from './actions/reportParagraphActionsView';
          [id]="paragraphId()">
       <div class="controls-container d-flex align-items-center">
         <render-node-host [renderNode]="title()"></render-node-host>
+        <render-node-host [renderNode]="actions().removeParagraph()"></render-node-host>
         <div class="ms-auto d-flex align-items-center">
             <report-paragraph-actions [actions]="actions()"></report-paragraph-actions>
         </div>
