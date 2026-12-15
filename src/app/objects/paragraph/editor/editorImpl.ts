@@ -96,7 +96,7 @@ export class EditorImpl implements Editor {
       editorStyle:this._editorStyle.print()(),
       editor:this._editor,
       editorRules:editorRules,
-      cleanUpEditorCallback: () => {this._editor.destroy(); this._editor.container.remove(); }
+      cleanUpEditorCallback: () => { this._editor.container.remove(); }
     }))));
   }
 
