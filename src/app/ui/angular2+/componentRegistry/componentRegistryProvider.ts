@@ -75,6 +75,7 @@ import {RemoveParagraphView} from '../paragraph/actions/removeParagraph/removePa
 import {TogglerView} from '../paragraph/execution/toggler/togglerView';
 import {WidthSelectView} from '../paragraph/actions/widthSelect/widthSelectView';
 import {MoveParagraphView} from '../paragraph/actions/moveParagraph/moveParagraphView';
+import {DynamicFormView} from '../notebook/dynamicForm/dynamicFormView';
 
 export const ComponentRegistryProvider: Provider = {
   provide: COMPONENT_REGISTRY,
@@ -107,6 +108,7 @@ export const ComponentRegistryProvider: Provider = {
     [RegisteredComponents.REMOVE_PARAGRAPH_VIEW, RemoveParagraphView],
     [RegisteredComponents.TOGGLER_VIEW, TogglerView],
     [RegisteredComponents.WIDTH_SELECT_VIEW, WidthSelectView],
-    [RegisteredComponents.MOVE_PARAGRAPH_VIEW, MoveParagraphView]
+    [RegisteredComponents.MOVE_PARAGRAPH_VIEW, MoveParagraphView],
+    [RegisteredComponents.DYNAMIC_FORM_VIEW, DynamicFormView]
   ])
 };
