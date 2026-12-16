@@ -46,18 +46,18 @@
 import {DynamicForm} from './dynamicForm';
 import {computed, signal, Signal, WritableSignal} from '@angular/core';
 import {RenderNode} from '../../rendering/renderNode/renderNode';
-import {Requestable} from '../../channel/requestable';
 import {DynamicBinding} from './dynamicBinding';
 import {RenderNodeImpl} from '../../rendering/renderNode/renderNodeImpl';
 import {RegisteredComponents} from '../../../ui/angular2+/componentRegistry/registeredComponents';
+import {Channel} from '../../channel/channel';
 
 export class DynamicFormImpl implements DynamicForm {
-  private readonly _requestable:Requestable;
+  private readonly _channel:Channel;
   private readonly _renderNode:Signal<RenderNode>;
   private readonly _dynamicBindings: WritableSignal<Map<string, DynamicBinding>>;
 
-  constructor(requestable:Requestable) {
-    this._requestable = requestable;
+  constructor(channel:Channel) {
+    this._channel = channel;
     this._dynamicBindings = signal(new Map(), {equal: () => false });
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.DYNAMIC_FORM_VIEW, computed(() => ({
       dynamicBindings: Array.from(this._dynamicBindings().values()),
@@ -71,7 +71,7 @@ export class DynamicFormImpl implements DynamicForm {
   }
 
   request(json: object): void {
-    this._requestable.request(json);
+    this._channel.request(json);
   }
 
   response(json: object): void {
@@ -79,10 +79,28 @@ export class DynamicFormImpl implements DynamicForm {
   }
 
   private updateBindings(dynamicBindings:DynamicBinding[]):void{
-
+    const request = {
+      op:'UPDATE_DYNAMIC_BINDINGS',
+      data:{
+        data:this.bindingsAsRecord(dynamicBindings)
+      }
+    };
+    this._channel.request(request);
   }
 
   private submitForm(dynamicBindings:DynamicBinding[]):void{
+    const response = {
+      op:'SUBMIT_DYNAMIC_FORMS',
+      data:this.bindingsAsRecord(dynamicBindings)
+    };
+    this._channel.response(response);
+  }
 
+  private bindingsAsRecord(dynamicBindings:DynamicBinding[]):Record<string, string>{
+    const dynamicForm = {};
+    dynamicBindings.forEach(dynamicBinding => {
+      dynamicForm[dynamicBinding.name] = dynamicBinding.value;
+    });
+    return dynamicForm;
   }
 }
