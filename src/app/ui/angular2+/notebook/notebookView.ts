@@ -53,9 +53,11 @@ import {RenderNodeRootView} from '../renderNodeRoot/renderNodeRootView';
     RenderNodeRootView
   ],
   template: `
+    <render-node-host [renderNode]="dynamicForm()"></render-node-host>
     <render-node-host [renderNode]="paragraphCollection()"></render-node-host>
   `
 })
 export class NotebookView {
   paragraphCollection = input.required<RenderNode>();
+  dynamicForm= input.required<RenderNode>();
 }

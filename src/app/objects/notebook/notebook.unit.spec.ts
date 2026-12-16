@@ -52,6 +52,7 @@ import {ParagraphCollectionFake} from '../../../test/fakes/app/paragraphCollecti
 import {ServerNotebookFakeImpl} from '../../../test/fakes/server/notebook/serverNotebookFakeImpl';
 import {IdFakeImpl} from '../../../test/fakes/server/id/idFakeImpl';
 import {RenderNode} from '../rendering/renderNode/renderNode';
+import {DynamicFormFake} from '../../../test/fakes/app/dynamicForm/dynamicFormFake';
 
 describe('Notebook unit test', () => {
   const notebookId = 'noteId';
@@ -65,20 +66,13 @@ describe('Notebook unit test', () => {
     expect(notebook.id()).toEqual(notebookId);
   });
 
-  it('Should print RenderNode', () => {
+  it('Should have RenderNode', () => {
     channel = new FakeChannel();
     const notebookState = new ServerNotebookFakeImpl(new IdFakeImpl(notebookId)).notebookState();
     notebook = new NotebookImpl(channel, new WebSocketPayloadImpl(notebookState));
     const renderNode:RenderNode = notebook.print()();
-    expect(renderNode.isStub()).toBe(false);
-  });
-
-  it('Should print ParagraphCollection', () => {
-    channel = new FakeChannel();
-    const notebookState = new ServerNotebookFakeImpl(new IdFakeImpl(notebookId)).notebookState();
-    notebook = new NotebookImpl(channel, new WebSocketPayloadImpl(notebookState));
-    const paragraphCollection = notebook.print()().inputs()()['paragraphCollection'];
-    expect(paragraphCollection).toBeDefined();
+    expect(renderNode.inputs()()['paragraphCollection']).toBeDefined();
+    expect(renderNode.inputs()()['dynamicForm']).toBeDefined();
   });
 
   it('Should decorate request with noteId', () => {
@@ -100,11 +94,12 @@ describe('Notebook unit test', () => {
     expect(requestSpy).toHaveBeenCalledExactlyOnceWith(expectedRequest);
   });
 
-  it('Should filter response with different noteId', () => {
+  it('Should not respond children if response has wrong noteId', () => {
     channel = new FakeChannel();
     const notebookState = new ServerNotebookFakeImpl(new IdFakeImpl(notebookId)).notebookState();
     const paragraphCollection = new ParagraphCollectionFake();
-    notebook = new NotebookImpl(channel, new WebSocketPayloadImpl(notebookState), paragraphCollection);
+    const dynamicForm = new DynamicFormFake();
+    notebook = new NotebookImpl(channel, new WebSocketPayloadImpl(notebookState), paragraphCollection, dynamicForm);
     const wrongId  = 'wrongId';
     const message = {
       op:'',
@@ -112,38 +107,47 @@ describe('Notebook unit test', () => {
         noteId: wrongId
       }
     };
-    const responseSpy = vi.spyOn(paragraphCollection, 'response');
+    const paragraphCollectionSpy = vi.spyOn(paragraphCollection, 'response');
+    const dynamicFormSpy = vi.spyOn(dynamicForm, 'response');
     notebook.response(message);
-    expect(responseSpy).toHaveBeenCalledTimes(0);
+    expect(paragraphCollectionSpy).toHaveBeenCalledTimes(0);
+    expect(dynamicFormSpy).toHaveBeenCalledTimes(0);
   });
 
-  it('Should respond ParagraphCollection if response has matching noteId', () => {
+  it('Should respond children if response has matching noteId', () => {
     channel = new FakeChannel();
     const notebookState = new ServerNotebookFakeImpl(new IdFakeImpl(notebookId)).notebookState();
     const paragraphCollection = new ParagraphCollectionFake();
-    notebook = new NotebookImpl(channel, new WebSocketPayloadImpl(notebookState), paragraphCollection);
+    const dynamicForm = new DynamicFormFake();
+    notebook = new NotebookImpl(channel, new WebSocketPayloadImpl(notebookState), paragraphCollection, dynamicForm);
     const response = {
       op:'',
       data:{
         noteId: notebookId
       }
     };
-    const responseSpy = vi.spyOn(paragraphCollection, 'response');
+    const paragraphCollectionSpy = vi.spyOn(paragraphCollection, 'response');
+    const dynamicFormSpy = vi.spyOn(dynamicForm, 'response');
     notebook.response(response);
-    expect(responseSpy).toHaveBeenCalledExactlyOnceWith(response);
+    expect(paragraphCollectionSpy).toHaveBeenCalledExactlyOnceWith(response);
+    expect(dynamicFormSpy).toHaveBeenCalledExactlyOnceWith(response);
   });
 
-  it('Should respond ParagraphCollection if response does not have noteId', () => {
+  it('Should respond children if response does not have noteId', () => {
     channel = new FakeChannel();
     const notebookState = new ServerNotebookFakeImpl(new IdFakeImpl(notebookId)).notebookState();
     const paragraphCollection = new ParagraphCollectionFake();
-    notebook = new NotebookImpl(channel, new WebSocketPayloadImpl(notebookState), paragraphCollection);
+    const dynamicForm = new DynamicFormFake();
+    notebook = new NotebookImpl(channel, new WebSocketPayloadImpl(notebookState), paragraphCollection, dynamicForm);
     const response = {
       op:'',
       data:{}
     };
-    const responseSpy = vi.spyOn(paragraphCollection, 'response');
+    const paragraphCollectionSpy = vi.spyOn(paragraphCollection, 'response');
+    const dynamicFormSpy = vi.spyOn(dynamicForm, 'response');
     notebook.response(response);
-    expect(responseSpy).toHaveBeenCalledExactlyOnceWith(response);
+    expect(paragraphCollectionSpy).toHaveBeenCalledExactlyOnceWith(response);
+    expect(dynamicFormSpy).toHaveBeenCalledExactlyOnceWith(response);
   });
+
 });

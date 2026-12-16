@@ -57,6 +57,8 @@ import {WebSocketResponsePropertyEqualsFilter} from '../webSocket/response/webSo
 import {WebSocketResponseImpl} from '../webSocket/response/webSocketResponseImpl';
 import {RenderNodeImpl} from '../rendering/renderNode/renderNodeImpl';
 import {RegisteredComponents} from '../../ui/angular2+/componentRegistry/registeredComponents';
+import {DynamicFormImpl} from './dynamicForm/dynamicFormImpl';
+import {DynamicForm} from './dynamicForm/dynamicForm';
 
 export class NotebookImpl implements Notebook {
   private readonly _channel: Channel;
@@ -64,14 +66,17 @@ export class NotebookImpl implements Notebook {
   private readonly _paragraphCollection: ParagraphCollection;
   private readonly _renderNode: Signal<RenderNode>;
   private readonly _noteIdFilter:WebSocketResponseFilter;
+  private readonly _dynamicForm:DynamicForm;
 
-  constructor(channel: Channel, notebookState: WebSocketPayload, paragraphCollection:ParagraphCollection = new ParagraphCollectionImpl(this, notebookState)) {
+  constructor(channel: Channel, notebookState: WebSocketPayload, paragraphCollection:ParagraphCollection = new ParagraphCollectionImpl(this, notebookState), dynamicForm:DynamicForm = new DynamicFormImpl(this)) {
     this._channel = channel;
     this._notebookState = notebookState;
     this._paragraphCollection = paragraphCollection;
     this._noteIdFilter = new WebSocketResponsePropertyEqualsFilter('noteId', this.id());
+    this._dynamicForm = dynamicForm;
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.NOTEBOOK_VIEW, signal({
-      paragraphCollection: this._paragraphCollection.print()()
+      paragraphCollection: this._paragraphCollection.print()(),
+      dynamicForm: this._dynamicForm.print()()
     })));
   }
 
@@ -96,10 +101,12 @@ export class NotebookImpl implements Notebook {
     const message = new WebSocketResponseImpl(new WebSocketPayloadImpl(json));
     const filteredMessage = this._noteIdFilter.filterResponse(message);
     if(!filteredMessage.isStub()){
-      this._paragraphCollection.response({
+      const response = {
         op:filteredMessage.operation(),
         data:filteredMessage.data()
-      });
+      };
+      this._paragraphCollection.response(response);
+      this._dynamicForm.response(response);
     }
   }
 
