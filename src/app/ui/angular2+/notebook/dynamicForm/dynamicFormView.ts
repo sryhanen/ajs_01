@@ -45,7 +45,7 @@
  */
 import {Component, ElementRef, input, signal, ViewChild} from '@angular/core';
 import {DynamicBinding} from '../../../../objects/notebook/dynamicForm/dynamicBinding';
-import {Collapse} from 'bootstrap';
+import {Collapse, Modal} from 'bootstrap';
 
 @Component({
   selector: 'dynamic-form',
@@ -57,26 +57,68 @@ import {Collapse} from 'bootstrap';
     <div class="collapse" #collapse>
       <div class="card card-body">
         <p class="d-inline-flex gap-1 mb-0">
-        <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#addDynamicBindingModal">
+        <button type="button" class="btn btn-secondary" (click)="openSelectBindingModal()">
           <i class="fa-solid fa-plus"></i>
           Add
         </button>
         </p>
-        <div class="modal fade" id="addDynamicBindingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" #selectBindingModal tabindex="-1" aria-hidden="true">
           <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
               <div class="modal-header">
-                <h1 class="modal-title fs-5">ADD A NEW DYNAMIC INPUT</h1>
+                <h1 class="modal-title fs-5 text-uppercase">add a new dynamic input</h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
               </div>
               <div class="modal-body d-flex justify-content-evenly align-items-center">
-                <button class="btn btn-secondary btn-large p-4">
+                <button class="btn btn-secondary btn-large p-4" (click)="openCreateBindingModal()">
                   <i class="fa-solid fa-font"></i>
                   Text input
                 </button>
-                <button class="btn btn-secondary btn-large p-4">
+                <button class="btn btn-secondary btn-large p-4" (click)="openCreateBindingModal()">
                   <i class="fa-solid fa-chevron-down"></i>
                   Select
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal fade" #createBindingModal tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h1 class="modal-title fs-5 text-uppercase">add a new dynamic input</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body d-grid gap-3">
+                <div class="row align-items-center">
+                  <label for="linkedVar" class="col-4 col-form-label">Linked variable*</label>
+                  <div class="col-8">
+                    <select id="linkedVar" class="form-select">
+                      <option selected disabled hidden value="">Choose variable...</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="row align-items-center">
+                  <label for="inputLabel" class="col-4 col-form-label">Label</label>
+                  <div class="col-8">
+                    <input id="inputLabel" type="text" class="form-control" placeholder="Write label for the input">
+                  </div>
+                </div>
+
+                <div class="row align-items-center">
+                  <label for="defaultVal" class="col-4 col-form-label">Default value</label>
+                  <div class="col-8">
+                    <input id="defaultVal" type="text" class="form-control">
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button class="btn btn-secondary" (click)="goBackToSelectBindingModal()">
+                  go back
+                </button>
+                <button class="btn btn-primary" (click)="addBinding()">
+                  add
                 </button>
               </div>
             </div>
@@ -92,6 +134,10 @@ export class DynamicFormView {
   submitFormCallback  = input.required<(dynamicBindings:DynamicBinding[]) => void>;
 
   @ViewChild('collapse') collapse!: ElementRef<HTMLDivElement>;
+  @ViewChild('selectBindingModal') selectBindingModal!: ElementRef<HTMLDivElement>;
+  @ViewChild('createBindingModal') createBindingModal!: ElementRef<HTMLDivElement>;
+
+
   readonly collapseIsOpen = signal(false);
 
   toggleCollapse():void {
@@ -103,5 +149,29 @@ export class DynamicFormView {
       collapse.hide();
     }
     this.collapseIsOpen.update(collapseIsOpen => !collapseIsOpen);
+  }
+
+  openSelectBindingModal():void{
+    const modal = new Modal(this.selectBindingModal.nativeElement);
+    modal.show();
+  }
+
+  openCreateBindingModal():void{
+    const openSelectBindingModal = Modal.getOrCreateInstance(this.selectBindingModal.nativeElement);
+    openSelectBindingModal.hide();
+    const createBindingModal = new Modal(this.createBindingModal.nativeElement);
+    createBindingModal.show();
+  }
+
+  goBackToSelectBindingModal():void{
+    const createBindingModal = Modal.getOrCreateInstance(this.createBindingModal.nativeElement);
+    createBindingModal.hide();
+    const modal = new Modal(this.selectBindingModal.nativeElement);
+    modal.show();
+  }
+
+  addBinding():void{
+    const createBindingModal = Modal.getOrCreateInstance(this.createBindingModal.nativeElement);
+    createBindingModal.hide();
   }
 }
