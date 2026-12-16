@@ -60,7 +60,9 @@ export class DynamicFormImpl implements DynamicForm {
     this._requestable = requestable;
     this._dynamicBindings = signal(new Map(), {equal: () => false });
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.DYNAMIC_FORM_VIEW, computed(() => ({
-      dynamicBindings: Array.from(this._dynamicBindings().values())
+      dynamicBindings: Array.from(this._dynamicBindings().values()),
+      updateBindingsCallback: (dynamicBindings:DynamicBinding[]) => this.updateBindings(dynamicBindings),
+      submitFormCallback: (dynamicBindings:DynamicBinding[]) => this.submitForm(dynamicBindings),
     }))));
   }
 
@@ -73,5 +75,14 @@ export class DynamicFormImpl implements DynamicForm {
   }
 
   response(json: object): void {
+
+  }
+
+  private updateBindings(dynamicBindings:DynamicBinding[]):void{
+
+  }
+
+  private submitForm(dynamicBindings:DynamicBinding[]):void{
+
   }
 }

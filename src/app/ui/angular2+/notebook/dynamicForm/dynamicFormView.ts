@@ -43,16 +43,65 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Component, input} from '@angular/core';
+import {Component, ElementRef, input, signal, ViewChild} from '@angular/core';
 import {DynamicBinding} from '../../../../objects/notebook/dynamicForm/dynamicBinding';
+import {Collapse} from 'bootstrap';
 
 @Component({
   selector: 'dynamic-form',
   template: `
-
+    <button class="btn btn-secondary" type="button" [aria-expanded]="collapseIsOpen()" (click)="toggleCollapse()">
+      <i class="fa-solid" [class]="collapseIsOpen() ? 'fa-compress': 'fa-expand'"></i>
+        Dynamic forms
+    </button>
+    <div class="collapse" #collapse>
+      <div class="card card-body">
+        <p class="d-inline-flex gap-1 mb-0">
+        <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#addDynamicBindingModal">
+          <i class="fa-solid fa-plus"></i>
+          Add
+        </button>
+        </p>
+        <div class="modal fade" id="addDynamicBindingModal" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h1 class="modal-title fs-5">ADD A NEW DYNAMIC INPUT</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body d-flex justify-content-evenly align-items-center">
+                <button class="btn btn-secondary btn-large p-4">
+                  <i class="fa-solid fa-font"></i>
+                  Text input
+                </button>
+                <button class="btn btn-secondary btn-large p-4">
+                  <i class="fa-solid fa-chevron-down"></i>
+                  Select
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   `
 })
 export class DynamicFormView {
   dynamicBindings = input.required<DynamicBinding[]>();
+  updateBindingsCallback  = input.required<(dynamicBindings:DynamicBinding[]) => void>;
+  submitFormCallback  = input.required<(dynamicBindings:DynamicBinding[]) => void>;
 
+  @ViewChild('collapse') collapse!: ElementRef<HTMLDivElement>;
+  readonly collapseIsOpen = signal(false);
+
+  toggleCollapse():void {
+    const collapse = new Collapse(this.collapse.nativeElement);
+    if(this.collapseIsOpen()){
+      collapse.show();
+    }
+    else{
+      collapse.hide();
+    }
+    this.collapseIsOpen.update(collapseIsOpen => !collapseIsOpen);
+  }
 }
