@@ -43,13 +43,13 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {AfterViewInit, Component, ElementRef, input, ViewChild} from '@angular/core';
+import {Component, ElementRef, input, ViewChild} from '@angular/core';
 import {Modal} from 'bootstrap';
 import {SelectBindingModal} from '../selectBindingModal/selectBindingModal';
 
 @Component({
-  selector: 'create-binding-modal',
-  template: `
+  selector:'create-text-binding-modal',
+  template:`
     <div class="modal fade" #modal tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -61,23 +61,13 @@ import {SelectBindingModal} from '../selectBindingModal/selectBindingModal';
             <div class="row align-items-center">
               <label for="linkedVar" class="col-4 col-form-label">Linked variable*</label>
               <div class="col-8">
-                <select id="linkedVar" class="form-select">
-                  <option selected disabled hidden value="">Choose variable...</option>
-                </select>
+                <input id="linkedVar" type="text" class="form-control" placeholder="Variable name">
               </div>
             </div>
-
             <div class="row align-items-center">
               <label for="inputLabel" class="col-4 col-form-label">Label</label>
               <div class="col-8">
                 <input id="inputLabel" type="text" class="form-control" placeholder="Write label for the input">
-              </div>
-            </div>
-
-            <div class="row align-items-center">
-              <label for="defaultVal" class="col-4 col-form-label">Default value</label>
-              <div class="col-8">
-                <input id="defaultVal" type="text" class="form-control">
               </div>
             </div>
           </div>
@@ -94,15 +84,10 @@ import {SelectBindingModal} from '../selectBindingModal/selectBindingModal';
     </div>
   `
 })
-export class CreateBindingModal {
+export class CreateTextBindingModal {
   selectBindingModal = input.required<SelectBindingModal>();
 
   @ViewChild('modal') modal!: ElementRef<HTMLDivElement>;
-
-  open():void{
-    const modal = new Modal(this.modal.nativeElement);
-    modal.show();
-  }
 
   goBackToSelectBindingModal():void{
     const modal = Modal.getOrCreateInstance(this.modal.nativeElement);
@@ -112,5 +97,10 @@ export class CreateBindingModal {
 
   addBinding():void{
 
+  }
+
+  open():void{
+    const modal = new Modal(this.modal.nativeElement);
+    modal.show();
   }
 }

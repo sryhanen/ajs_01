@@ -43,12 +43,13 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Component, ComponentRef, ElementRef, input, ViewChild} from '@angular/core';
+import {Component, ElementRef, input, ViewChild} from '@angular/core';
 import {Modal} from 'bootstrap';
-import {CreateBindingModal} from '../createBindingModal/createBindingModal';
+import {CreateTextBindingModal} from '../createBindingModals/createTextBindingModal';
+import {CreateSelectBindingModal} from '../createBindingModals/createSelectBindingModal';
 
 @Component({
-  selector:'select-binding-modal',
+  selector: 'select-binding-modal',
   template: `
     <div class="modal fade" #modal tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
@@ -58,11 +59,11 @@ import {CreateBindingModal} from '../createBindingModal/createBindingModal';
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body d-flex justify-content-evenly align-items-center">
-            <button class="btn btn-secondary btn-large p-4" (click)="openCreateBindingModal()">
+            <button class="btn btn-secondary btn-large p-4" (click)="openCreateTextBindingModal()">
               <i class="fa-solid fa-font"></i>
               Text input
             </button>
-            <button class="btn btn-secondary btn-large p-4" (click)="openCreateBindingModal()">
+            <button class="btn btn-secondary btn-large p-4" (click)="openCreateSelectBindingModal()">
               <i class="fa-solid fa-chevron-down"></i>
               Select
             </button>
@@ -73,7 +74,8 @@ import {CreateBindingModal} from '../createBindingModal/createBindingModal';
   `
 })
 export class SelectBindingModal {
-  createBindingModal = input.required<CreateBindingModal>();
+  createTextBindingModal = input.required<CreateTextBindingModal>();
+  createSelectBindingModal = input.required<CreateSelectBindingModal>();
 
   @ViewChild('modal') modal!: ElementRef<HTMLDivElement>;
 
@@ -82,9 +84,15 @@ export class SelectBindingModal {
     modal.show();
   }
 
-  openCreateBindingModal():void{
+  openCreateSelectBindingModal():void{
     const modal = Modal.getOrCreateInstance(this.modal.nativeElement);
     modal.hide();
-    this.createBindingModal().open();
+    this.createSelectBindingModal().open();
+  }
+
+  openCreateTextBindingModal():void{
+    const modal = Modal.getOrCreateInstance(this.modal.nativeElement);
+    modal.hide();
+    this.createTextBindingModal().open();
   }
 }

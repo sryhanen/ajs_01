@@ -47,13 +47,19 @@ import {Component, ElementRef, input, signal, ViewChild} from '@angular/core';
 import {DynamicBinding} from '../../../../objects/notebook/dynamicForm/dynamicBinding';
 import {Collapse} from 'bootstrap';
 import {SelectBindingModal} from '../../../../objects/notebook/dynamicForm/selectBindingModal/selectBindingModal';
-import {CreateBindingModal} from '../../../../objects/notebook/dynamicForm/createBindingModal/createBindingModal';
+import {
+  CreateSelectBindingModal
+} from '../../../../objects/notebook/dynamicForm/createBindingModals/createSelectBindingModal';
+import {
+  CreateTextBindingModal
+} from '../../../../objects/notebook/dynamicForm/createBindingModals/createTextBindingModal';
 
 @Component({
   selector: 'dynamic-form',
   imports: [
     SelectBindingModal,
-    CreateBindingModal
+    CreateSelectBindingModal,
+    CreateTextBindingModal,
   ],
   template: `
     <button class="btn btn-secondary" type="button" [aria-expanded]="collapseIsOpen()" (click)="toggleCollapse()">
@@ -68,8 +74,17 @@ import {CreateBindingModal} from '../../../../objects/notebook/dynamicForm/creat
             Add
           </button>
         </p>
-        <select-binding-modal #selectBindingModal [createBindingModal]="createBindingModal"></select-binding-modal>
-        <create-binding-modal #createBindingModal [selectBindingModal]="selectBindingModal"></create-binding-modal>
+        <select-binding-modal #selectBindingModal
+                              [createSelectBindingModal]="createSelectBindingModal"
+                              [createTextBindingModal]="createTextBindingModal"
+        >
+        </select-binding-modal>
+        <create-select-binding-modal #createSelectBindingModal
+                                     [selectBindingModal]="selectBindingModal">
+        </create-select-binding-modal>
+        <create-text-binding-modal #createTextBindingModal
+                                   [selectBindingModal]="selectBindingModal">
+        </create-text-binding-modal>
       </div>
     </div>
   `
