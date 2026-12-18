@@ -55,7 +55,7 @@ export class ReportNotebook implements RenderNode {
   constructor(notebook:RenderNode) {
     this._componentView = RegisteredComponents.REPORT_NOTEBOOK_VIEW;
     this._inputs = computed(() => ({
-      paragraphCollection: new ReportParagraphCollection(notebook.inputs()()['paragraphCollection'] as RenderNode),
+      paragraphCollection: new ReportParagraphCollection(notebook.inputs()().paragraphCollection as RenderNode),
     }));
   }
 

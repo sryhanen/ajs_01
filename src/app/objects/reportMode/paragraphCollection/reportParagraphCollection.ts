@@ -61,7 +61,7 @@ export class ReportParagraphCollection implements RenderNode {
 
   private reportParagraphs(paragraphCollection:RenderNode):Signal<{id:string, renderNode:RenderNode}[]>{
     return computed(() => {
-      const paragraphs:{id:string, renderNode:RenderNode}[] = paragraphCollection.inputs()()['paragraphs'] as {id:string, renderNode:RenderNode}[];
+      const paragraphs:{id:string, renderNode:RenderNode}[] = paragraphCollection.inputs()().paragraphs as {id:string, renderNode:RenderNode}[];
       return paragraphs.map(({id,renderNode}) => {
         return {
           id:id,
