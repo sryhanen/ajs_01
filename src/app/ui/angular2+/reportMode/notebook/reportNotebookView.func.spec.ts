@@ -52,7 +52,7 @@ import {
   FakeComponentRegistryProvider
 } from '../../../../../test/fakes/app/componentRegistry/fakeComponentRegistryProvider';
 
-describe('NotebookView functional test', () => {
+describe('ReportNotebookView functional test', () => {
   it('Should render paragraphCollection', async () => {
     const paragraphCollection = new RenderNodeFake();
     const renderResult = await render(ReportNotebookView, {
