@@ -43,41 +43,31 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Notebook} from '../../notebook/notebook';
-import {computed, signal, Signal} from '@angular/core';
+import {computed, Signal} from '@angular/core';
 import {RenderNode} from '../../rendering/renderNode/renderNode';
-import {RenderNodeImpl} from '../../rendering/renderNode/renderNodeImpl';
 import {ReportParagraphCollection} from '../paragraphCollection/reportParagraphCollection';
 import {RegisteredComponents} from '../../../ui/angular2+/componentRegistry/registeredComponents';
 
-export class ReportNotebook implements Notebook {
-  private readonly _notebook:Notebook;
-  private readonly _renderNode: Signal<RenderNode>;
+export class ReportNotebook implements RenderNode {
+  private readonly _componentView:string;
+  private readonly _inputs:Signal<Record<string, unknown>>;
 
-  constructor(notebook:Notebook) {
-    this._notebook = notebook;
-    this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.REPORT_NOTEBOOK_VIEW, computed(() => ({
-      paragraphCollection: new ReportParagraphCollection(this._notebook.print()().inputs()()['paragraphCollection'] as RenderNode),
-    }))));
+  constructor(notebook:RenderNode) {
+    this._componentView = RegisteredComponents.REPORT_NOTEBOOK_VIEW;
+    this._inputs = computed(() => ({
+      paragraphCollection: new ReportParagraphCollection(notebook.inputs()()['paragraphCollection'] as RenderNode),
+    }));
   }
 
-  id(): string {
-    return this._notebook.id();
+  componentView(): string {
+    return this._componentView;
+  }
+
+  inputs(): Signal<Record<string, unknown>> {
+    return this._inputs;
   }
 
   isStub(): boolean {
     return false;
-  }
-
-  print(): Signal<RenderNode> {
-    return this._renderNode;
-  }
-
-  request(json: object): void {
-    this._notebook.request(json);
-  }
-
-  response(json: object): void {
-    this._notebook.response(json);
   }
 }

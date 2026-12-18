@@ -68,7 +68,6 @@ export class NotebookIndexImpl implements NotebookIndex {
   private readonly _notebookIndexState:WebSocketPayload;
   private readonly _renderNode: Signal<RenderNode>;
   private readonly _notebook: WritableSignal<Notebook>;
-  private readonly _reportNotebook: WritableSignal<Notebook>;
   private readonly _printedNotebook:Signal<RenderNode>;
   private readonly _responseEvents:Readonly<Record<string, (webSocketResponse:WebSocketResponse) => void>>;
   private readonly _noteIdFilter:WebSocketResponseFilter;
@@ -90,14 +89,13 @@ export class NotebookIndexImpl implements NotebookIndex {
     };
     this._noteIdFilter = new WebSocketResponsePropertyEqualsFilter('noteId', this.id());
     this._notebookMode = signal('default-mode');
-    this._reportNotebook = signal(new NotebookStub());
     this._printedNotebook = computed(() => {
       let printed:RenderNode;
       if(this._notebookMode() === 'default-mode' && !this._notebook().isStub()){
         printed = this._notebook().print()();
       }
-      else if(this._notebookMode() === 'report-mode' && !this._reportNotebook().isStub()){
-        printed = this._reportNotebook().print()();
+      else if(this._notebookMode() === 'report-mode' && !this._notebook().isStub()){
+        printed = new ReportNotebook(this._notebook().print()());
       }
       else{
         printed = new RenderNodeStub();
@@ -138,8 +136,6 @@ export class NotebookIndexImpl implements NotebookIndex {
       const notebookState = webSocketResponse.dataAsWebSocketPayload();
       const notebook = new NotebookImpl(this, notebookState);
       this._notebook.set(notebook);
-      const reportNotebook = new ReportNotebook(notebook);
-      this._reportNotebook.set(reportNotebook);
       this.updateNotebookMode(notebookState);
     }
   }
