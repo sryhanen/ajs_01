@@ -43,7 +43,6 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-
 import {Component, input} from '@angular/core';
 import {Actions} from '../../../../../objects/paragraph/actions/actions';
 import {RenderNodeRootView} from '../../../renderNodeRoot/renderNodeRootView';
