@@ -48,7 +48,7 @@ import {Printable} from '../../rendering/printable/printable';
 import {Signal} from '@angular/core';
 
 /**
- * WidthSelect allows user to select current paragraph column width
+ * WidthSelect allows user to select current paragraph column width.
  */
 export interface WidthSelect extends Respondable, Printable {
   currentWidth():Signal<number>;

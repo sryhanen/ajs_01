@@ -46,6 +46,10 @@
 import {Channel} from '../channel/channel';
 import {Printable} from '../rendering/printable/printable';
 
+/**
+ * Paragraph filters according to its id, decorates requests with its id,
+ * and displays Title, Editor, Actions, DplLog and Output.
+ */
 export interface Paragraph extends Channel, Printable {
   id(): string;
 }

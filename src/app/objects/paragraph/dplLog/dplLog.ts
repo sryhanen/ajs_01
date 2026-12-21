@@ -46,4 +46,7 @@
 import {Printable} from '../../rendering/printable/printable';
 import {Respondable} from '../../channel/respondable';
 
+/**
+ * DPLLog displays received DPL log values.
+ */
 export interface DplLog extends Respondable, Printable {}
