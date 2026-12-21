@@ -9,7 +9,7 @@
   "scripts": {
     "fakeserver": "tsx ./devServer/server.ts",
     "frontend": "webpack-dev-server --hot --mode development --config webpack.config.dev.ts",
-    "both": "concurrently 'yarn fakeserver' 'yarn frontend'",
+    "both": "concurrently --kill-others 'yarn fakeserver' 'yarn frontend'",
     "clean": "rimraf dist && rimraf .tmp",
     "lint:watch": "esw --watch src",
     "lint:once": "eslint src",
