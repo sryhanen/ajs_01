@@ -46,4 +46,7 @@
 import {EditorRule} from '../editorRule';
 import {Respondable} from '../../../../channel/respondable';
 
+/**
+ * AutoCompletionsRule configures editor with auto completions support.
+ */
 export interface AutoCompletionsRule extends EditorRule, Respondable {}

@@ -46,4 +46,8 @@
 import {EditorRule} from '../editorRule';
 import {Respondable} from '../../../../channel/respondable';
 
+/**
+ * SyntaxLanguageSelectRule configures Ace.Editor to send automatic syntax language support requests
+ * when editor text is changed.
+ */
 export interface SyntaxLanguageSelectRule extends EditorRule, Respondable {}

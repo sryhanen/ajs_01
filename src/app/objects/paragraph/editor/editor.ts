@@ -46,4 +46,7 @@
 import {Printable} from '../../rendering/printable/printable';
 import {Channel} from '../../channel/channel';
 
+/**
+ * Editor displays Ace.editor instance.
+ */
 export interface Editor extends Printable, Channel {}

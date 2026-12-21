@@ -46,4 +46,7 @@
 import {Ace} from 'ace-builds';
 import {Respondable} from '../../../../../channel/respondable';
 
+/**
+ * LanguageCompleter applies auto completions, which are received from a response, to Ace.Editor.
+ */
 export interface LanguageCompleter extends Ace.Completer, Respondable {}

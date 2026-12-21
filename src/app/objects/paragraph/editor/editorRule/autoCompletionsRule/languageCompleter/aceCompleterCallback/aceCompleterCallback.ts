@@ -46,6 +46,9 @@
 import Stubable from '../../../../../../../shared/interfaces/stubable';
 import {Ace} from 'ace-builds';
 
+/**
+ * AceCompleterCallback evokes a given callback function with a list of Ace.Completions.
+ */
 export interface AceCompleterCallback extends Stubable {
-  apply(completions:  Ace.Completion[]):void;
+  apply(completions: Ace.Completion[]):void;
 }

@@ -45,6 +45,9 @@
  */
 import {Ace} from 'ace-builds';
 
+/**
+ * Editor rule is a behavior, to which Ace.Editor can be configured to.
+ */
 export interface EditorRule {
   applyTo(editor:Ace.Editor):void;
 }
