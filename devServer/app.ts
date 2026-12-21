@@ -82,16 +82,6 @@ const noteService = new NoteServiceImpl(fileService);
 const pageDatasetFake:PageDatasetFake = new PageDatasetFakeImpl(noteService);
 pageDatasetFake.saveTo(basePath);
 
-const webSocketServer:WebSocketServer = new WebSocketServerWithMessageHandlingImpl().init(fileService);
-process.on('SIGINT', () => gracefulShutDown(webSocketServer));
-
-function gracefulShutDown(webSocketServer:WebSocketServer):void{
-  console.debug('Closing websocket clients...');
-  webSocketServer.clients.forEach((client) => client.close(1001, 'Backend server shutting down'));
-  console.debug('Websocket clients closed.');
-  console.debug('Closing websocket server...');
-  webSocketServer.close();
-  console.debug('Websocket server closed.');
-}
+new WebSocketServerWithMessageHandlingImpl().init(fileService);
 
 export default app;

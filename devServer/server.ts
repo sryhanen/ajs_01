@@ -46,6 +46,13 @@
 import app from './app';
 const PORT = process.env.PORT || 8080;
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.info(`Server listening on port ${PORT}`);
 });
+
+const shutdown = () => {
+  server.close(() => process.exit(0));
+};
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
