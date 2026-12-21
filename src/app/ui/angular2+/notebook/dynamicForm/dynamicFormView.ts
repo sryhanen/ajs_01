@@ -91,8 +91,9 @@ import {
 })
 export class DynamicFormView {
   dynamicBindings = input.required<DynamicBinding[]>();
-  updateBindingsCallback  = input.required<(dynamicBindings:DynamicBinding[]) => void>;
-  submitFormCallback  = input.required<(dynamicBindings:DynamicBinding[]) => void>;
+  removeDynamicBindingCallback = input.required<(bindingName:string) => void>();
+  addDynamicBindingCallback = input.required<(dynamicBinding:DynamicBinding) => void>();
+  submitFormCallback  = input.required<(dynamicBindings:DynamicBinding[]) => void>();
 
   @ViewChild('collapse') collapse!: ElementRef<HTMLDivElement>;
 

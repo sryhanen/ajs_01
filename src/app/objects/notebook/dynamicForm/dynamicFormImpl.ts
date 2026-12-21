@@ -61,7 +61,8 @@ export class DynamicFormImpl implements DynamicForm {
     this._dynamicBindings = signal(new Map(), {equal: () => false });
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.DYNAMIC_FORM_VIEW, computed(() => ({
       dynamicBindings: Array.from(this._dynamicBindings().values()),
-      updateBindingsCallback: (dynamicBindings:DynamicBinding[]) => this.updateBindings(dynamicBindings),
+      removeDynamicBindingCallback: (dynamicBindingName:string) => this.removeDynamicBinding(dynamicBindingName),
+      addDynamicBindingCallback:(dynamicBinding:DynamicBinding) => this.addDynamicBinding(dynamicBinding),
       submitFormCallback: (dynamicBindings:DynamicBinding[]) => this.submitForm(dynamicBindings),
     }))));
   }
@@ -78,11 +79,21 @@ export class DynamicFormImpl implements DynamicForm {
 
   }
 
-  private updateBindings(dynamicBindings:DynamicBinding[]):void{
+  private addDynamicBinding(dynamicBinding:DynamicBinding): void {
     const request = {
-      op:'UPDATE_DYNAMIC_BINDINGS',
+      op:'ADD_DYNAMIC_BINDING',
       data:{
-        data:this.bindingsAsRecord(dynamicBindings)
+        ...dynamicBinding
+      }
+    };
+    this._channel.request(request);
+  }
+
+  private removeDynamicBinding(dynamicBindingName:string):void{
+    const request = {
+      op:'REMOVE_DYNAMIC_BINDING',
+      data:{
+        name:dynamicBindingName,
       }
     };
     this._channel.request(request);
