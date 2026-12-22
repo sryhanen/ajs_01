@@ -43,7 +43,7 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Component, ElementRef, input, model, ModelSignal, output, ViewChild} from '@angular/core';
+import {Component, computed, ElementRef, input, model, ModelSignal, output, signal, ViewChild} from '@angular/core';
 import {Modal} from 'bootstrap';
 import {DynamicBinding} from '../../../../objects/notebook/dynamicForm/dynamicBinding';
 import {FormsModule} from '@angular/forms';
@@ -67,13 +67,13 @@ import {FormsModule} from '@angular/forms';
               <div class="col-8">
                 <input id="linkedVar" type="text" class="form-control" placeholder="Variable name"
                        required
-                       [class.is-invalid]="nameIsReserved()"
-                       [(ngModel)]="variableName">
-                @if(nameIsReserved()){
-                  <div class="invalid-feedback">
-                    Variable with name "{{variableName()}}" is reserved.
-                  </div>
-                }
+                       [pattern]="nonEmptyPattern"
+                       [class.is-invalid]="touched() && invalidValue()"
+                       [(ngModel)]="variableName"
+                       (ngModelChange)="touched.set(true)">
+                <div class="invalid-feedback">
+                  {{errorMessage()}}
+                </div>
               </div>
             </div>
           </div>
@@ -94,13 +94,30 @@ export class CreateTextBindingModal {
   dynamicBindings = input.required<DynamicBinding[]>();
   newDynamicBinding = output<DynamicBinding>();
   variableName:ModelSignal<string> = model('');
+  touched = signal(false);
 
   @ViewChild('modal') modal!: ElementRef<HTMLDivElement>;
+  readonly nonEmptyPattern = /\S+/;
+
+  errorMessage = computed(() => {
+    let errorMessage = '';
+    if (this.invalidPattern()) {
+      errorMessage = 'Name cannot be empty or contain only spaces.';
+    }
+    else if(this.nameIsReserved()){
+      errorMessage = `Variable with name "${this.variableName()}" is reserved.`;
+    }
+    return errorMessage;
+  });
+
+  invalidValue = computed(() => {
+    return this.invalidPattern() || this.nameIsReserved();
+  });
 
   addBinding():void{
     if(!this.nameIsReserved()){
       this.newDynamicBinding.emit({
-        name: this.variableName(),
+        name: this.variableName().trim(),
         value: '',
       });
       this.variableName.set('');
@@ -115,6 +132,10 @@ export class CreateTextBindingModal {
 
   protected nameIsReserved(): boolean{
     return this.dynamicBindings().find(binding => binding.name === this.variableName()) !== undefined;
+  }
+
+  private invalidPattern(): boolean{
+    return !this.nonEmptyPattern.test(this.variableName());
   }
 
   protected hideModal():void{
