@@ -62,20 +62,36 @@ import {
     </button>
     <div class="collapse" #collapse>
       <div class="card card-body">
-        <p class="d-inline-flex gap-1 mb-0">
-          <button type="button" class="btn btn-secondary" (click)="createTextBindingModal.open()">
-            <i class="fa-solid fa-plus"></i>
-            Add
-          </button>
-          <button type="button" class="btn btn-secondary">
-            <i class="fa-solid fa-plus"></i>
-            edit
-          </button>
-        </p>
+        <div class="row">
+          <p class="d-inline-flex gap-1 mb-0">
+            <button class="btn btn-secondary" (click)="createTextBindingModal.open()">
+              <i class="fa-solid fa-plus"></i>
+              Add
+            </button>
+            <button class="btn btn-secondary">
+              <i class="fa-solid fa-plus"></i>
+              edit
+            </button>
+            <button class="ms-5 btn btn-primary">
+              submit
+            </button>
+          </p>
+        </div>
         <create-text-binding-modal #createTextBindingModal
                                    [dynamicBindings]="dynamicBindings()"
                                    (newDynamicBinding)="newDynamicBinding($event)">
         </create-text-binding-modal>
+        <div class="d-flex flex-wrap gap-2 p-2">
+          @for(binding of dynamicBindings(); track binding.name){
+            <div class="vstack">
+              <label [for]="binding.name">{{binding.name}}</label>
+              <div>
+                <input [id]="binding.name" placeholder="Insert value">
+                <button class="btn btn-link-secondary btn-sm"><i class="fa-solid fa-circle-xmark"></i></button>
+              </div>
+            </div>
+          }
+        </div>
       </div>
     </div>
   `

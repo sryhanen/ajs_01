@@ -128,6 +128,7 @@ export class CreateTextBindingModal {
   open():void{
     const modal = new Modal(this.modal.nativeElement);
     modal.show();
+    this.touched.set(false);
   }
 
   protected nameIsReserved(): boolean{
