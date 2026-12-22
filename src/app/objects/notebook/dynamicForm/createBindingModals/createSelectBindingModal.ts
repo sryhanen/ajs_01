@@ -43,9 +43,10 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Component, ElementRef, input, ViewChild} from '@angular/core';
+import {Component, ElementRef, input, output, ViewChild} from '@angular/core';
 import {Modal} from 'bootstrap';
 import {SelectBindingModal} from '../selectBindingModal/selectBindingModal';
+import {DynamicBinding} from '../dynamicBinding';
 
 @Component({
   selector:'create-select-binding-modal',
@@ -97,6 +98,7 @@ import {SelectBindingModal} from '../selectBindingModal/selectBindingModal';
 })
 export class CreateSelectBindingModal {
   selectBindingModal = input.required<SelectBindingModal>();
+  dynamicBinding = output<DynamicBinding>();
 
   @ViewChild('modal') modal!: ElementRef<HTMLDivElement>;
 

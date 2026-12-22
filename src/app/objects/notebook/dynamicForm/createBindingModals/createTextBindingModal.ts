@@ -43,14 +43,18 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Component, ElementRef, input, output, ViewChild} from '@angular/core';
+import {Component, ElementRef, input, model, ModelSignal, output, ViewChild} from '@angular/core';
 import {Modal} from 'bootstrap';
 import {SelectBindingModal} from '../selectBindingModal/selectBindingModal';
 import {DynamicBinding} from '../dynamicBinding';
+import {FormsModule} from '@angular/forms';
 
 @Component({
-  selector:'create-text-binding-modal',
-  template:`
+  selector: 'create-text-binding-modal',
+  imports: [
+    FormsModule
+  ],
+  template: `
     <div class="modal fade" #modal tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -60,15 +64,17 @@ import {DynamicBinding} from '../dynamicBinding';
           </div>
           <div class="modal-body d-grid gap-3">
             <div class="row align-items-center">
-              <label for="linkedVar" class="col-4 col-form-label">Linked variable*</label>
+              <label for="linkedVar" class="col-4 col-form-label">Linked variable</label>
               <div class="col-8">
-                <input id="linkedVar" type="text" class="form-control" placeholder="Variable name">
-              </div>
-            </div>
-            <div class="row align-items-center">
-              <label for="inputLabel" class="col-4 col-form-label">Label</label>
-              <div class="col-8">
-                <input id="inputLabel" type="text" class="form-control" placeholder="Write label for the input">
+                <input id="linkedVar" type="text" class="form-control" placeholder="Variable name"
+                       required
+                       [class.is-invalid]="nameIsReserved()"
+                       [(ngModel)]="variableName">
+                @if(nameIsReserved()){
+                  <div class="invalid-feedback">
+                    Variable with name "{{variableName()}}" is reserved.
+                  </div>
+                }
               </div>
             </div>
           </div>
@@ -76,7 +82,7 @@ import {DynamicBinding} from '../dynamicBinding';
             <button class="btn btn-secondary" (click)="goBackToSelectBindingModal()">
               go back
             </button>
-            <button class="btn btn-primary" (click)="addBinding()">
+            <button class="btn btn-primary" (click)="addBinding()" [disabled]="nameIsReserved()">
               add
             </button>
           </div>
@@ -86,23 +92,41 @@ import {DynamicBinding} from '../dynamicBinding';
   `
 })
 export class CreateTextBindingModal {
+  dynamicBindings = input.required<DynamicBinding[]>();
   selectBindingModal = input.required<SelectBindingModal>();
-  dynamicBinding = output<DynamicBinding>();
+  newDynamicBinding = output<DynamicBinding>();
+  variableName:ModelSignal<string> = model('');
 
   @ViewChild('modal') modal!: ElementRef<HTMLDivElement>;
 
   goBackToSelectBindingModal():void{
-    const modal = Modal.getOrCreateInstance(this.modal.nativeElement);
-    modal.hide();
+    this.hideModal();
     this.selectBindingModal().open();
   }
 
   addBinding():void{
-
+    if(!this.nameIsReserved()){
+      this.newDynamicBinding.emit({
+        name: this.variableName(),
+        type: 'text',
+        value: '',
+      });
+      this.variableName.set('');
+      this.hideModal();
+    }
   }
 
   open():void{
     const modal = new Modal(this.modal.nativeElement);
     modal.show();
+  }
+
+  protected nameIsReserved(): boolean{
+    return this.dynamicBindings().find(binding => binding.name === this.variableName()) !== undefined;
+  }
+
+  private hideModal():void{
+    const modal = Modal.getOrCreateInstance(this.modal.nativeElement);
+    modal.hide();
   }
 }

@@ -83,7 +83,9 @@ import {
                                      [selectBindingModal]="selectBindingModal">
         </create-select-binding-modal>
         <create-text-binding-modal #createTextBindingModal
-                                   [selectBindingModal]="selectBindingModal">
+                                   [selectBindingModal]="selectBindingModal"
+                                   [dynamicBindings]="dynamicBindings()"
+                                   (newDynamicBinding)="newDynamicBinding($event)">
         </create-text-binding-modal>
       </div>
     </div>
@@ -98,6 +100,10 @@ export class DynamicFormView {
   @ViewChild('collapse') collapse!: ElementRef<HTMLDivElement>;
 
   readonly collapseIsOpen = signal(false);
+
+  newDynamicBinding(dynamicBinding:DynamicBinding):void{
+    this.addDynamicBindingCallback()(dynamicBinding);
+  }
 
   toggleCollapse():void {
     const collapse = new Collapse(this.collapse.nativeElement);
