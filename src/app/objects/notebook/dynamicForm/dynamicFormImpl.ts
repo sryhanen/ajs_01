@@ -87,6 +87,7 @@ export class DynamicFormImpl implements DynamicForm {
       }
     };
     this._channel.request(request);
+    this._dynamicBindings.update(bindings => bindings.set(dynamicBinding.name, dynamicBinding));
   }
 
   private removeDynamicBinding(dynamicBindingName:string):void{
@@ -97,6 +98,10 @@ export class DynamicFormImpl implements DynamicForm {
       }
     };
     this._channel.request(request);
+    this._dynamicBindings.update(bindings => {
+      bindings.delete(dynamicBindingName);
+      return bindings;
+    });
   }
 
   private submitForm(dynamicBindings:DynamicBinding[]):void{
