@@ -43,13 +43,16 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Component, ElementRef, input, ViewChild} from '@angular/core';
+import {Component, ElementRef, input, model, ModelSignal, output, ViewChild} from '@angular/core';
 import {Modal} from 'bootstrap';
-import {CreateTextBindingModal} from '../createBindingModals/createTextBindingModal';
-import {CreateSelectBindingModal} from '../createBindingModals/createSelectBindingModal';
+import {DynamicBinding} from '../../../../objects/notebook/dynamicForm/dynamicBinding';
+import {FormsModule} from '@angular/forms';
 
 @Component({
-  selector: 'select-binding-modal',
+  selector: 'create-text-binding-modal',
+  imports: [
+    FormsModule
+  ],
   template: `
     <div class="modal fade" #modal tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
@@ -58,14 +61,28 @@ import {CreateSelectBindingModal} from '../createBindingModals/createSelectBindi
             <h1 class="modal-title fs-5 text-uppercase">add a new dynamic input</h1>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body d-flex justify-content-evenly align-items-center">
-            <button class="btn btn-secondary btn-large p-4" (click)="openCreateTextBindingModal()">
-              <i class="fa-solid fa-font"></i>
-              Text input
+          <div class="modal-body d-grid gap-3">
+            <div class="row align-items-center">
+              <label for="linkedVar" class="col-4 col-form-label">Linked variable</label>
+              <div class="col-8">
+                <input id="linkedVar" type="text" class="form-control" placeholder="Variable name"
+                       required
+                       [class.is-invalid]="nameIsReserved()"
+                       [(ngModel)]="variableName">
+                @if(nameIsReserved()){
+                  <div class="invalid-feedback">
+                    Variable with name "{{variableName()}}" is reserved.
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="hideModal()">
+              go back
             </button>
-            <button class="btn btn-secondary btn-large p-4" (click)="openCreateSelectBindingModal()">
-              <i class="fa-solid fa-chevron-down"></i>
-              Select
+            <button class="btn btn-primary" (click)="addBinding()" [disabled]="nameIsReserved()">
+              add
             </button>
           </div>
         </div>
@@ -73,26 +90,35 @@ import {CreateSelectBindingModal} from '../createBindingModals/createSelectBindi
     </div>
   `
 })
-export class SelectBindingModal {
-  createTextBindingModal = input.required<CreateTextBindingModal>();
-  createSelectBindingModal = input.required<CreateSelectBindingModal>();
+export class CreateTextBindingModal {
+  dynamicBindings = input.required<DynamicBinding[]>();
+  newDynamicBinding = output<DynamicBinding>();
+  variableName:ModelSignal<string> = model('');
 
   @ViewChild('modal') modal!: ElementRef<HTMLDivElement>;
+
+  addBinding():void{
+    if(!this.nameIsReserved()){
+      this.newDynamicBinding.emit({
+        name: this.variableName(),
+        value: '',
+      });
+      this.variableName.set('');
+      this.hideModal();
+    }
+  }
 
   open():void{
     const modal = new Modal(this.modal.nativeElement);
     modal.show();
   }
 
-  openCreateSelectBindingModal():void{
-    const modal = Modal.getOrCreateInstance(this.modal.nativeElement);
-    modal.hide();
-    this.createSelectBindingModal().open();
+  protected nameIsReserved(): boolean{
+    return this.dynamicBindings().find(binding => binding.name === this.variableName()) !== undefined;
   }
 
-  openCreateTextBindingModal():void{
+  protected hideModal():void{
     const modal = Modal.getOrCreateInstance(this.modal.nativeElement);
     modal.hide();
-    this.createTextBindingModal().open();
   }
 }

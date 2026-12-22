@@ -46,19 +46,13 @@
 import {Component, ElementRef, input, signal, ViewChild} from '@angular/core';
 import {DynamicBinding} from '../../../../objects/notebook/dynamicForm/dynamicBinding';
 import {Collapse} from 'bootstrap';
-import {SelectBindingModal} from '../../../../objects/notebook/dynamicForm/selectBindingModal/selectBindingModal';
-import {
-  CreateSelectBindingModal
-} from '../../../../objects/notebook/dynamicForm/createBindingModals/createSelectBindingModal';
 import {
   CreateTextBindingModal
-} from '../../../../objects/notebook/dynamicForm/createBindingModals/createTextBindingModal';
+} from './createTextBindingModal';
 
 @Component({
   selector: 'dynamic-form',
   imports: [
-    SelectBindingModal,
-    CreateSelectBindingModal,
     CreateTextBindingModal,
   ],
   template: `
@@ -69,21 +63,16 @@ import {
     <div class="collapse" #collapse>
       <div class="card card-body">
         <p class="d-inline-flex gap-1 mb-0">
-          <button type="button" class="btn btn-secondary" (click)="selectBindingModal.open()">
+          <button type="button" class="btn btn-secondary" (click)="createTextBindingModal.open()">
             <i class="fa-solid fa-plus"></i>
             Add
           </button>
+          <button type="button" class="btn btn-secondary">
+            <i class="fa-solid fa-plus"></i>
+            edit
+          </button>
         </p>
-        <select-binding-modal #selectBindingModal
-                              [createSelectBindingModal]="createSelectBindingModal"
-                              [createTextBindingModal]="createTextBindingModal"
-        >
-        </select-binding-modal>
-        <create-select-binding-modal #createSelectBindingModal
-                                     [selectBindingModal]="selectBindingModal">
-        </create-select-binding-modal>
         <create-text-binding-modal #createTextBindingModal
-                                   [selectBindingModal]="selectBindingModal"
                                    [dynamicBindings]="dynamicBindings()"
                                    (newDynamicBinding)="newDynamicBinding($event)">
         </create-text-binding-modal>

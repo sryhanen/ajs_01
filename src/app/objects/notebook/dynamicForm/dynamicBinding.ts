@@ -45,6 +45,5 @@
  */
 export type DynamicBinding = {
   name: string;
-  type: string;
   value: string;
 };
