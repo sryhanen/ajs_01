@@ -45,5 +45,8 @@
  */
 import {Channel} from '../channel/channel';
 import {Printable} from '../rendering/printable/printable';
+import {Signal} from '@angular/core';
 
-export interface ParagraphCollection extends Channel, Printable {}
+export interface ParagraphCollection extends Channel, Printable {
+  paragraphs():Signal<string[]>;
+}

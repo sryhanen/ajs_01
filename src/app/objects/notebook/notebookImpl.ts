@@ -68,7 +68,11 @@ export class NotebookImpl implements Notebook {
   private readonly _noteIdFilter:WebSocketResponseFilter;
   private readonly _dynamicForm:DynamicForm;
 
-  constructor(channel: Channel, notebookState: WebSocketPayload, paragraphCollection:ParagraphCollection = new ParagraphCollectionImpl(this, notebookState), dynamicForm:DynamicForm = new DynamicFormImpl(this)) {
+  constructor(channel: Channel,
+              notebookState: WebSocketPayload,
+              paragraphCollection:ParagraphCollection = new ParagraphCollectionImpl(this, notebookState),
+              dynamicForm:DynamicForm = new DynamicFormImpl(this, paragraphCollection.paragraphs())
+  ) {
     this._channel = channel;
     this._notebookState = notebookState;
     this._paragraphCollection = paragraphCollection;

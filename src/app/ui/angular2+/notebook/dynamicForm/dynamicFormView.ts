@@ -49,13 +49,14 @@ import {Collapse} from 'bootstrap';
 import {
   CreateTextBindingModal
 } from './createTextBindingModal';
-import {FormControl, FormRecord, ReactiveFormsModule} from '@angular/forms';
+import {FormControl, FormRecord, FormsModule, ReactiveFormsModule} from '@angular/forms';
 
 @Component({
   selector: 'dynamic-form',
   imports: [
     CreateTextBindingModal,
     ReactiveFormsModule,
+    FormsModule,
   ],
   template: `
     <button class="btn btn-secondary" type="button" [aria-expanded]="collapseIsOpen()" (click)="toggleCollapse()">
@@ -81,8 +82,14 @@ import {FormControl, FormRecord, ReactiveFormsModule} from '@angular/forms';
               </button>
             }
             @if(dynamicBindings().length > 0){
-              <button class="ms-5 btn btn-primary"
-                      [disabled]="isEditing()"
+              <select class="ms-5 form-select w-auto" [(ngModel)]="selectedParagraph">
+                <option value="" disabled>Choose a paragraph to execute</option>
+                @for(paragraph of paragraphs();track paragraph){
+                    <option [value]="paragraph">{{paragraph}}</option>
+                }
+              </select>
+              <button class="ms-1 btn btn-primary"
+                      [disabled]="isEditing() || selectedParagraph() === ''"
                       (click)="submitDynamicForm()">
                 submit
               </button>
@@ -113,6 +120,7 @@ import {FormControl, FormRecord, ReactiveFormsModule} from '@angular/forms';
   `
 })
 export class DynamicFormView {
+  paragraphs = input.required<string[]>();
   dynamicBindings = input.required<DynamicBinding[]>();
   removeDynamicBindingCallback = input.required<(bindingName:string) => void>();
   addDynamicBindingCallback = input.required<(dynamicBinding:DynamicBinding) => void>();
@@ -134,6 +142,7 @@ export class DynamicFormView {
     },
   });
   controlNames = computed(() => Object.keys(this.dynamicForm().controls));
+  selectedParagraph = signal<string>('');
 
   @ViewChild('collapse') collapse!: ElementRef<HTMLDivElement>;
 

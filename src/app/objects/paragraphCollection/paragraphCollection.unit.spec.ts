@@ -69,7 +69,7 @@ describe('ParagraphCollection unit test', () => {
     expect(renderNode.inputs()()['addParagraphCallback']).toBeDefined();
   });
 
-  it('Should have initial paragraphs without the first paragraph', () => {
+  it('RenderNode should have initial paragraphs without the first paragraph', () => {
     requestable = new FakeChannel();
     const paragraphs = [
       new ServerParagraphFakeImpl().paragraphState(),
@@ -81,6 +81,18 @@ describe('ParagraphCollection unit test', () => {
     const renderNode:RenderNode = paragraphCollection.print()();
     const expectedLength = paragraphs.length - 1;
     expect(renderNode.inputs()()['paragraphs']).toHaveLength(expectedLength);
+  });
+
+  it('Should have paragraphs without the first paragraph', () => {
+    requestable = new FakeChannel();
+    const paragraphs = [
+      new ServerParagraphFakeImpl().paragraphState(),
+      new ServerParagraphFakeImpl().paragraphState(),
+      new ServerParagraphFakeImpl().paragraphState(),
+    ];
+    const notebookState = new ServerNotebookFakeWithParagraphs(new ServerNotebookFakeImpl(), paragraphs).notebookState();
+    paragraphCollection = new ParagraphCollectionImpl(requestable, new WebSocketPayloadImpl(notebookState));
+    expect(paragraphCollection.paragraphs()()).toHaveLength(2);
   });
 
   it('addParagraphCallback should create request', () => {

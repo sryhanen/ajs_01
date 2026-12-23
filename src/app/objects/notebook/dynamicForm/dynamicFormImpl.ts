@@ -56,10 +56,11 @@ export class DynamicFormImpl implements DynamicForm {
   private readonly _renderNode:Signal<RenderNode>;
   private readonly _dynamicBindings: WritableSignal<Map<string, DynamicBinding>>;
 
-  constructor(channel:Channel) {
+  constructor(channel:Channel, paragraphs:Signal<string[]>) {
     this._channel = channel;
     this._dynamicBindings = signal(new Map(), {equal: () => false });
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.DYNAMIC_FORM_VIEW, computed(() => ({
+      paragraphs: paragraphs(),
       dynamicBindings: Array.from(this._dynamicBindings().values()),
       removeDynamicBindingCallback: (dynamicBindingName:string) => this.removeDynamicBinding(dynamicBindingName),
       addDynamicBindingCallback:(dynamicBinding:DynamicBinding) => this.addDynamicBinding(dynamicBinding),
