@@ -49,6 +49,8 @@ import {RenderNode} from '../../rendering/renderNode/renderNode';
 import {RenderNodeImpl} from '../../rendering/renderNode/renderNodeImpl';
 import {RegisteredComponents} from '../../../ui/angular2+/componentRegistry/registeredComponents';
 import {Channel} from '../../channel/channel';
+import {WebSocketResponseImpl} from '../../webSocket/response/webSocketResponseImpl';
+import {WebSocketPayloadImpl} from '../../webSocket/webSocketPayload/webSocketPayloadImpl';
 
 export class DynamicFormImpl implements DynamicForm {
   private readonly _channel:Channel;
@@ -76,7 +78,11 @@ export class DynamicFormImpl implements DynamicForm {
   }
 
   response(json: object): void {
-
+    const response = new WebSocketResponseImpl(new WebSocketPayloadImpl(json));
+    if(response.operation() === 'DYNAMIC_BINDINGS'){
+      const newBindings = response.dataAsWebSocketPayload().arrayProperty<string>('bindings');
+      this._dynamicBindings.set(new Set(newBindings));
+    }
   }
 
   private addDynamicBinding(dynamicBindingName:string): void {
