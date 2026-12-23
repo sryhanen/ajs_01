@@ -70,14 +70,16 @@ import {FormControl, FormRecord, ReactiveFormsModule} from '@angular/forms';
               <i class="fa-solid fa-plus"></i>
               Add
             </button>
-            <button class="btn btn-secondary" (click)="toggleEdit()">
-              @if(!isEditing()){
-                <i class="fa-solid fa-pen-to-square"></i>edit
-              }
-              @else{
-                <i class="fa-solid fa-xmark"></i>close
-              }
-            </button>
+            @if(dynamicBindings().length > 0){
+              <button class="btn btn-secondary" (click)="toggleEdit()">
+                @if(!isEditing()){
+                  <i class="fa-solid fa-pen-to-square"></i>edit
+                }
+                @else{
+                  <i class="fa-solid fa-xmark"></i>close
+                }
+              </button>
+            }
             @if(dynamicBindings().length > 0){
               <button class="ms-5 btn btn-primary"
                       [disabled]="isEditing()"
@@ -99,7 +101,7 @@ import {FormControl, FormRecord, ReactiveFormsModule} from '@angular/forms';
                 <div class="d-flex align-items-center gap-1">
                   <input class="form-control" [id]="name" [formControlName]="name" placeholder="Insert value">
                   @if(isEditing()){
-                    <button class="btn btn-link-secondary btn-sm"><i class="fa-solid fa-circle-xmark"></i></button>
+                    <button class="btn btn-link-secondary btn-sm"><i class="fa-solid fa-circle-xmark" (click)="removeDynamicBindingCallback()(name)"></i></button>
                   }
                 </div>
               </div>
@@ -122,10 +124,10 @@ export class DynamicFormView {
       const prevForm = previous?.value;
       const nextForm = new FormRecord<FormControl<string>>({});
       for (const binding of bindings) {
-        const existingControl = prevForm?.controls[binding.name];
+        const existingControl = prevForm.controls[binding.name];
         nextForm.addControl(
           binding.name,
-          existingControl ?? new FormControl(binding.value, { nonNullable: true })
+          existingControl ?? new FormControl(binding.value)
         );
       }
       return nextForm;
