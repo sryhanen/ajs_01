@@ -43,17 +43,19 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Component, ElementRef, input, signal, ViewChild} from '@angular/core';
+import {Component, computed, ElementRef, input, linkedSignal, signal, ViewChild} from '@angular/core';
 import {DynamicBinding} from '../../../../objects/notebook/dynamicForm/dynamicBinding';
 import {Collapse} from 'bootstrap';
 import {
   CreateTextBindingModal
 } from './createTextBindingModal';
+import {FormControl, FormRecord, ReactiveFormsModule} from '@angular/forms';
 
 @Component({
   selector: 'dynamic-form',
   imports: [
     CreateTextBindingModal,
+    ReactiveFormsModule,
   ],
   template: `
     <button class="btn btn-secondary" type="button" [aria-expanded]="collapseIsOpen()" (click)="toggleCollapse()">
@@ -77,7 +79,9 @@ import {
               }
             </button>
             @if(dynamicBindings().length > 0){
-              <button class="ms-5 btn btn-primary" [disabled]="isEditing()">
+              <button class="ms-5 btn btn-primary"
+                      [disabled]="isEditing()"
+                      (click)="submitDynamicForm()">
                 submit
               </button>
             }
@@ -87,19 +91,21 @@ import {
                                    [dynamicBindings]="dynamicBindings()"
                                    (newDynamicBinding)="newDynamicBinding($event)">
         </create-text-binding-modal>
-        <div class="d-flex flex-wrap gap-5 p-2">
-          @for(binding of dynamicBindings(); track binding.name){
-            <div class="d-flex flex-column">
-              <label class="form-label mb-1" [for]="binding.name">{{binding.name}}</label>
-              <div class="d-flex align-items-center gap-1">
-                <input class="form-control" [id]="binding.name" placeholder="Insert value">
-                @if(isEditing()){
-                  <button class="btn btn-link-secondary btn-sm"><i class="fa-solid fa-circle-xmark"></i></button>
-                }
+        <form [formGroup]="dynamicForm()">
+          <div class="d-flex flex-wrap gap-5 p-2">
+            @for(name of controlNames(); track name){
+              <div class="d-flex flex-column">
+                <label class="form-label mb-1" [for]="name">{{name}}</label>
+                <div class="d-flex align-items-center gap-1">
+                  <input class="form-control" [id]="name" [formControlName]="name" placeholder="Insert value">
+                  @if(isEditing()){
+                    <button class="btn btn-link-secondary btn-sm"><i class="fa-solid fa-circle-xmark"></i></button>
+                  }
+                </div>
               </div>
-            </div>
-          }
-        </div>
+            }
+          </div>
+        </form>
       </div>
     </div>
   `
@@ -110,6 +116,23 @@ export class DynamicFormView {
   addDynamicBindingCallback = input.required<(dynamicBinding:DynamicBinding) => void>();
   submitFormCallback  = input.required<(dynamicBindings:DynamicBinding[]) => void>();
 
+  dynamicForm = linkedSignal<DynamicBinding[], FormRecord<FormControl<string>>>({
+    source: this.dynamicBindings,
+    computation: (bindings, previous) => {
+      const prevForm = previous?.value;
+      const nextForm = new FormRecord<FormControl<string>>({});
+      for (const binding of bindings) {
+        const existingControl = prevForm?.controls[binding.name];
+        nextForm.addControl(
+          binding.name,
+          existingControl ?? new FormControl(binding.value, { nonNullable: true })
+        );
+      }
+      return nextForm;
+    },
+  });
+  controlNames = computed(() => Object.keys(this.dynamicForm().controls));
+
   @ViewChild('collapse') collapse!: ElementRef<HTMLDivElement>;
 
   readonly collapseIsOpen = signal(false);
@@ -118,6 +141,10 @@ export class DynamicFormView {
 
   toggleEdit():void{
     this.isEditing.update(isEditing => !isEditing);
+  }
+
+  submitDynamicForm():void{
+
   }
 
   newDynamicBinding(dynamicBinding:DynamicBinding):void{
