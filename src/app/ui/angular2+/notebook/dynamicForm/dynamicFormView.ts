@@ -124,7 +124,7 @@ export class DynamicFormView {
   dynamicBindings = input.required<DynamicBinding[]>();
   removeDynamicBindingCallback = input.required<(bindingName:string) => void>();
   addDynamicBindingCallback = input.required<(dynamicBinding:DynamicBinding) => void>();
-  submitFormCallback  = input.required<(dynamicBindings:DynamicBinding[]) => void>();
+  submitFormCallback  = input.required<(dynamicBindings:Record<string, string>, paragraphId:string) => void>();
 
   dynamicForm = linkedSignal<DynamicBinding[], FormRecord<FormControl<string>>>({
     source: this.dynamicBindings,
@@ -155,7 +155,7 @@ export class DynamicFormView {
   }
 
   submitDynamicForm():void{
-
+    this.submitFormCallback()(this.dynamicForm().getRawValue(), this.selectedParagraph());
   }
 
   newDynamicBinding(dynamicBinding:DynamicBinding):void{

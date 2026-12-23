@@ -64,7 +64,7 @@ export class DynamicFormImpl implements DynamicForm {
       dynamicBindings: Array.from(this._dynamicBindings().values()),
       removeDynamicBindingCallback: (dynamicBindingName:string) => this.removeDynamicBinding(dynamicBindingName),
       addDynamicBindingCallback:(dynamicBinding:DynamicBinding) => this.addDynamicBinding(dynamicBinding),
-      submitFormCallback: (dynamicBindings:DynamicBinding[]) => this.submitForm(dynamicBindings),
+      submitFormCallback: (dynamicBindings:Record<string, string>, paragraphId:string) => this.submitForm(dynamicBindings, paragraphId),
     }))));
   }
 
@@ -105,19 +105,14 @@ export class DynamicFormImpl implements DynamicForm {
     });
   }
 
-  private submitForm(dynamicBindings:DynamicBinding[]):void{
-    const response = {
+  private submitForm(dynamicBindings:Record<string, string>, paragraphId:string):void{
+    const request = {
       op:'SUBMIT_DYNAMIC_FORMS',
-      data:this.bindingsAsRecord(dynamicBindings)
+      data: {
+        paragraphId: paragraphId,
+        bindings: {...dynamicBindings},
+      }
     };
-    this._channel.response(response);
-  }
-
-  private bindingsAsRecord(dynamicBindings:DynamicBinding[]):Record<string, string>{
-    const dynamicForm = {};
-    dynamicBindings.forEach(dynamicBinding => {
-      dynamicForm[dynamicBinding.name] = dynamicBinding.value;
-    });
-    return dynamicForm;
+    this._channel.request(request);
   }
 }
