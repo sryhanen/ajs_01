@@ -46,7 +46,6 @@
 import {DynamicForm} from './dynamicForm';
 import {computed, signal, Signal, WritableSignal} from '@angular/core';
 import {RenderNode} from '../../rendering/renderNode/renderNode';
-import {DynamicBinding} from './dynamicBinding';
 import {RenderNodeImpl} from '../../rendering/renderNode/renderNodeImpl';
 import {RegisteredComponents} from '../../../ui/angular2+/componentRegistry/registeredComponents';
 import {Channel} from '../../channel/channel';
@@ -54,16 +53,16 @@ import {Channel} from '../../channel/channel';
 export class DynamicFormImpl implements DynamicForm {
   private readonly _channel:Channel;
   private readonly _renderNode:Signal<RenderNode>;
-  private readonly _dynamicBindings: WritableSignal<Map<string, DynamicBinding>>;
+  private readonly _dynamicBindings: WritableSignal<Set<string>>;
 
   constructor(channel:Channel, paragraphs:Signal<string[]>) {
     this._channel = channel;
-    this._dynamicBindings = signal(new Map(), {equal: () => false });
+    this._dynamicBindings = signal(new Set(), {equal: () => false });
     this._renderNode = signal(new RenderNodeImpl(RegisteredComponents.DYNAMIC_FORM_VIEW, computed(() => ({
       paragraphs: paragraphs(),
-      dynamicBindings: Array.from(this._dynamicBindings().values()),
+      dynamicBindingNames: Array.from(this._dynamicBindings().values()),
       removeDynamicBindingCallback: (dynamicBindingName:string) => this.removeDynamicBinding(dynamicBindingName),
-      addDynamicBindingCallback:(dynamicBinding:DynamicBinding) => this.addDynamicBinding(dynamicBinding),
+      addDynamicBindingCallback:(dynamicBindingName:string) => this.addDynamicBinding(dynamicBindingName),
       submitFormCallback: (dynamicBindings:Record<string, string>, paragraphId:string) => this.submitForm(dynamicBindings, paragraphId),
     }))));
   }
@@ -80,15 +79,15 @@ export class DynamicFormImpl implements DynamicForm {
 
   }
 
-  private addDynamicBinding(dynamicBinding:DynamicBinding): void {
+  private addDynamicBinding(dynamicBindingName:string): void {
     const request = {
       op:'ADD_DYNAMIC_BINDING',
       data:{
-        ...dynamicBinding
+        name:dynamicBindingName
       }
     };
     this._channel.request(request);
-    this._dynamicBindings.update(bindings => bindings.set(dynamicBinding.name, dynamicBinding));
+    this._dynamicBindings.update(bindings => bindings.add(dynamicBindingName));
   }
 
   private removeDynamicBinding(dynamicBindingName:string):void{

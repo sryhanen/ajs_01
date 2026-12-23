@@ -43,7 +43,7 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Component, computed, ElementRef, input, linkedSignal, signal, ViewChild} from '@angular/core';
+import {Component, computed, ElementRef, input, linkedSignal, Signal, signal, ViewChild} from '@angular/core';
 import {DynamicBinding} from '../../../../objects/notebook/dynamicForm/dynamicBinding';
 import {Collapse} from 'bootstrap';
 import {
@@ -121,9 +121,14 @@ import {FormControl, FormRecord, FormsModule, ReactiveFormsModule} from '@angula
 })
 export class DynamicFormView {
   paragraphs = input.required<string[]>();
-  dynamicBindings = input.required<DynamicBinding[]>();
+  dynamicBindingNames = input.required<string[]>();
+  dynamicBindings:Signal<DynamicBinding[]> = computed(() => Array.from(this.dynamicBindingNames()).map(binding => {
+    return {
+      name:binding, value:''
+    };
+  }));
   removeDynamicBindingCallback = input.required<(bindingName:string) => void>();
-  addDynamicBindingCallback = input.required<(dynamicBinding:DynamicBinding) => void>();
+  addDynamicBindingCallback = input.required<(dynamicBindingName:string) => void>();
   submitFormCallback  = input.required<(dynamicBindings:Record<string, string>, paragraphId:string) => void>();
 
   dynamicForm = linkedSignal<DynamicBinding[], FormRecord<FormControl<string>>>({
@@ -155,11 +160,13 @@ export class DynamicFormView {
   }
 
   submitDynamicForm():void{
-    this.submitFormCallback()(this.dynamicForm().getRawValue(), this.selectedParagraph());
+    const dynamicBindings:Record<string, string> = this.dynamicForm().getRawValue();
+    const paragraphId:string = this.selectedParagraph();
+    this.submitFormCallback()(dynamicBindings, paragraphId);
   }
 
   newDynamicBinding(dynamicBinding:DynamicBinding):void{
-    this.addDynamicBindingCallback()(dynamicBinding);
+    this.addDynamicBindingCallback()(dynamicBinding.name);
   }
 
   toggleCollapse():void {
