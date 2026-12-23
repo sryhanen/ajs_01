@@ -68,26 +68,34 @@ import {
               <i class="fa-solid fa-plus"></i>
               Add
             </button>
-            <button class="btn btn-secondary">
-              <i class="fa-solid fa-plus"></i>
-              edit
+            <button class="btn btn-secondary" (click)="toggleEdit()">
+              @if(!isEditing()){
+                <i class="fa-solid fa-pen-to-square"></i>edit
+              }
+              @else{
+                <i class="fa-solid fa-xmark"></i>close
+              }
             </button>
-            <button class="ms-5 btn btn-primary">
-              submit
-            </button>
+            @if(dynamicBindings().length > 0){
+              <button class="ms-5 btn btn-primary" [disabled]="isEditing()">
+                submit
+              </button>
+            }
           </p>
         </div>
         <create-text-binding-modal #createTextBindingModal
                                    [dynamicBindings]="dynamicBindings()"
                                    (newDynamicBinding)="newDynamicBinding($event)">
         </create-text-binding-modal>
-        <div class="d-flex flex-wrap gap-2 p-2">
+        <div class="d-flex flex-wrap gap-5 p-2">
           @for(binding of dynamicBindings(); track binding.name){
-            <div class="vstack">
-              <label [for]="binding.name">{{binding.name}}</label>
-              <div>
-                <input [id]="binding.name" placeholder="Insert value">
-                <button class="btn btn-link-secondary btn-sm"><i class="fa-solid fa-circle-xmark"></i></button>
+            <div class="d-flex flex-column">
+              <label class="form-label mb-1" [for]="binding.name">{{binding.name}}</label>
+              <div class="d-flex align-items-center gap-1">
+                <input class="form-control" [id]="binding.name" placeholder="Insert value">
+                @if(isEditing()){
+                  <button class="btn btn-link-secondary btn-sm"><i class="fa-solid fa-circle-xmark"></i></button>
+                }
               </div>
             </div>
           }
@@ -105,6 +113,12 @@ export class DynamicFormView {
   @ViewChild('collapse') collapse!: ElementRef<HTMLDivElement>;
 
   readonly collapseIsOpen = signal(false);
+
+  isEditing = signal(false);
+
+  toggleEdit():void{
+    this.isEditing.update(isEditing => !isEditing);
+  }
 
   newDynamicBinding(dynamicBinding:DynamicBinding):void{
     this.addDynamicBindingCallback()(dynamicBinding);
